@@ -5,21 +5,13 @@ import { useTheme } from '../contexts/ThemeContext';
 import { ArrowLeft, Sun, Moon } from 'lucide-react';
 
 import { AdminBooks }           from './admin/AdminBooks';
-import { AdminBounties }        from './admin/AdminBounties';
-import { AdminElimination }     from './admin/AdminElimination';
 import { AdminPayouts }         from './admin/AdminPayouts';
 import { AdminWaitlist }        from './admin/AdminWaitlist';
 import { AdminTropes }          from './admin/AdminTropes';
 import { AdminReports }         from './admin/AdminReports';
-import { AdminTournaments }     from './admin/AdminTournaments';
 import { AdminEarning }         from './admin/AdminEarning';
-import { AdminAMA }             from './admin/AdminAMA';
 import { AdminSubmissions }     from './admin/AdminSubmissions';
-import { AdminSponsoredPins }   from './admin/AdminSponsoredPins';
-import { AdminGiveaway }        from './admin/AdminGiveaway';
 import { AdminFraudDashboard }  from './admin/AdminFraudDashboard';
-import { AdminReadathon }       from './admin/AdminReadathon';
-import { AdminSprints }         from './admin/AdminSprints';
 import { AdminBookRequests }    from './admin/AdminBookRequests';
 import { AdminBookListings }    from './admin/AdminBookListings';
 
@@ -37,40 +29,24 @@ const ADMIN_EMAIL = 'mondavis43@gmail.com';
 
 type Tab =
 | 'books'
-| 'bounties'
-| 'elimination'
 | 'payouts'
 | 'waitlist'
 | 'tropes'
 | 'reports'
-| 'tournaments'
 | 'earning'
-| 'ama'
 | 'submissions'
-| 'giveaway'
-| 'sponsored_pins'
-| 'readathon'
-| 'sprints'
 | 'fraud'
 | 'book_requests'
 | 'book_listings';
 
 const TABS: { key: Tab; label: string }[] = [
 { key: 'books',          label: 'Books & Questions' },
-{ key: 'bounties',       label: 'Bounties'          },
-{ key: 'elimination',    label: 'Eliminations'      },
-{ key: 'readathon',      label: 'Readathons'        },
-{ key: 'sprints',        label: 'Sprints'           },
 { key: 'payouts',        label: 'Payouts'           },
 { key: 'reports',        label: 'Reports'           },
-{ key: 'tournaments',    label: 'Tournaments'       },
 { key: 'earning',        label: 'Earning Tasks'     },
 { key: 'submissions',    label: 'Submissions'       },
-{ key: 'sponsored_pins', label: 'Sponsored Pins'    },
 { key: 'waitlist',       label: 'Waitlist'          },
 { key: 'tropes',         label: 'Tropes'            },
-{ key: 'giveaway',       label: 'Giveaway'          },
-{ key: 'ama',            label: 'AMA'               },
 { key: 'fraud',          label: '🚨 Fraud'          },
 { key: 'book_requests',  label: 'Book Requests'     },
 { key: 'book_listings',  label: 'Book Listings'     },
@@ -135,20 +111,12 @@ return (
 
       {/* Active tab content */}
       {activeTab === 'books'          && <AdminBooks />}
-      {activeTab === 'bounties'       && <AdminBounties />}
-      {activeTab === 'elimination'    && <AdminElimination />}
-      {activeTab === 'readathon'      && <AdminReadathon />}
-      {activeTab === 'sprints'        && <AdminSprints />}
       {activeTab === 'payouts'        && <AdminPayouts />}
       {activeTab === 'waitlist'       && <AdminWaitlist />}
       {activeTab === 'tropes'         && <AdminTropes />}
       {activeTab === 'reports'        && <AdminReports />}
-      {activeTab === 'tournaments'    && <AdminTournaments />}
       {activeTab === 'earning'        && <AdminEarning />}
-      {activeTab === 'ama'            && <AdminAMA />}
       {activeTab === 'submissions'    && <AdminSubmissions />}
-      {activeTab === 'sponsored_pins' && <AdminSponsoredPins />}
-      {activeTab === 'giveaway'       && <AdminGiveaway />}
       {activeTab === 'fraud'          && <AdminFraudDashboard />}
       {activeTab === 'book_requests'  && <AdminBookRequests />}
       {activeTab === 'book_listings'  && <AdminBookListings />}

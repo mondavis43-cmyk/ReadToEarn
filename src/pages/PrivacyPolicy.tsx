@@ -22,7 +22,7 @@ export const PrivacyPolicy = () => {
 • Payment information when you request a cashout
 • Tax identification number (SSN or equivalent) when your cumulative earnings reach $500
 
-We also collect usage data automatically, including quiz activity, reading history, referral activity, survey and task completions, and session data.`,
+We also collect usage data automatically, including quiz activity, reading history, survey and task completions, and session data.`,
     },
     {
       title: '2. How We Use Your Information',
@@ -49,7 +49,6 @@ If you believe a person under 18 has created an account, contact us immediately 
 Additional fraud prevention measures include:
 • Email verification required before account activation
 • 8-minute quiz timer to prevent automated quiz completion
-• 30-day fraud review hold before first affiliate payout credit
 • Technical failures reviewed case-by-case within 72 hours`,
     },
     {
@@ -59,7 +58,6 @@ Additional fraud prevention measures include:
 • Minimum cashout threshold: $10 ($5 for paid subscribers)
 • Payment methods: Wise (international), bank transfer
 • Earnings from bounties: 80% to readers, 20% platform fee
-• Affiliate earnings ($0.50/month per referred subscriber) are available to paid subscribers only and begin after the referred user has been active for 30 days
 
 Tax compliance:
 • At $500 in cumulative earnings, you will be notified to provide your SSN or tax identification number
@@ -81,17 +79,13 @@ We do not share your reading history, quiz results, or survey responses with aut
     },
     {
       title: '7. Country Eligibility & Geographic Restrictions',
-      body: `Payout eligibility is limited to countries supported by Wise for international transfers. Your country of residence is collected at signup and determines whether you are eligible to earn and withdraw funds. Users in unsupported countries may browse the Platform but cannot participate in paid activities (bounties, surveys, quick tasks, beta reading, sensitivity reading, or affiliate programs).
+      body: `Payout eligibility is limited to countries supported by Wise for international transfers. Your country of residence is collected at signup and determines whether you are eligible to earn and withdraw funds. Users in unsupported countries may browse the Platform but cannot participate in paid activities (surveys, quick tasks, beta reading, and sensitivity reading).
 
 A full list of supported countries is available at signup.`,
     },
     {
-      title: '8. Subscriptions & Referrals',
-      body: `Reader subscriptions ($4.99/month or $49.90/year) are processed through our payment provider. Subscription benefits are honored through the end of the current billing period upon cancellation.
-
-Reader Affiliate Program: Referral earnings ($0.50/month per referred subscriber) are credited after the referred user has maintained an active paid subscription for 30 days. Referral credits stop when the referred user cancels. There is no cap on the number of referrals.
-
-Author Ambassador Program: Authors earn 25% of a referred author's first listing purchase. Credits are applied after the referred author completes their first purchase.`,
+      title: '8. Subscriptions',
+      body: `Reader subscriptions ($4.99/month or $49.90/year) are processed through our payment provider. Subscription benefits are honored through the end of the current billing period upon cancellation.`,
     },
     {
       title: '9. Data Retention',

@@ -227,21 +227,6 @@ export const Profile = () => {
           </div>
         )}
 
-        {/* Giveaway Banner */}
-        {profile?.is_upgraded && (
-          <div className="rounded-xl border border-[#D4A843]/40 bg-[#D4A843]/10 p-4 flex items-center gap-3">
-            <Gift className="w-5 h-5 text-[#D4A843] flex-shrink-0" />
-            <div>
-              <p className={`text-sm font-semibold ${headingColor}`}>
-                You're in — subscriber bonus opportunities 🎉
-              </p>
-              <p className={`text-xs ${subColor} mt-0.5`}>
-                Subscribers get early access to limited-earning opportunities and monthly bonus draws. Credits credited directly to your balance.
-              </p>
-            </div>
-          </div>
-        )}
-
         {/* Earning Overview */}
         <div className={`${cardBg} rounded-xl p-8 border ${cardBorder} shadow-sm text-center`}>
           <p className={`text-xs font-bold uppercase tracking-wider ${subColor} mb-1`}>Cash Balance</p>
@@ -314,7 +299,7 @@ export const Profile = () => {
             <Wallet className="w-4 h-4 text-[#D4A843]" /> Payout Settings
           </h3>
           <p className={`text-xs ${subColor} mb-4`}>
-            Where should we send your earnings? Used for cashouts, task payouts, and bounty rewards.
+            Where should we send your earnings? Used for cashouts and task payouts.
           </p>
 
           {/* Method picker */}

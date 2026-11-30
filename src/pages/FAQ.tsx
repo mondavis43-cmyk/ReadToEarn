@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { FEATURES } from '../config/features';
 import type { ReactNode } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
@@ -19,15 +18,15 @@ const sections: FAQSection[] = [
     items: [
       {
         q: 'What is ReadToEarn?',
-        a: 'ReadToEarn is a reader research marketplace. Authors pay for reader feedback — quick tasks, surveys, beta panels, sensitivity reads, and quiz-pass bounties. Readers earn real money by sharing their opinions and proving they read. No entry fees, no competitions.',
+        a: 'ReadToEarn is a reader research marketplace. Authors pay for reader feedback — quick tasks, surveys, beta panels, and sensitivity reads. Readers earn real money by sharing their opinions and proving they read.',
       },
       {
         q: 'Who can join?',
-        a: 'Anyone 13 and older. Users 13–17 must have verifiable parental consent at signup. Parent email consent is verified through phone. Gift cards only for under 18. Cash transfers (PayPal and Wise) available for 18+.',
+        a: 'ReadToEarn is open to U.S. residents aged 18 and older. You must verify your email and phone number at signup.',
       },
       {
         q: 'What countries are supported?',
-        a: 'Argentina, Australia, Austria, Bangladesh, Belgium, Bolivia, Brazil, Bulgaria, Canada, Chile, Colombia, Costa Rica, Croatia, Cyprus, Czech Republic, Denmark, Ecuador, Egypt, Estonia, Finland, France, Georgia, Germany, Ghana, Greece, Hong Kong, Hungary, India, Indonesia, Ireland, Israel, Italy, Japan, Kenya, Latvia, Lithuania, Luxembourg, Malaysia, Malta, Mexico, Morocco, Nepal, Netherlands, New Zealand, Nigeria, Norway, Pakistan, Peru, Philippines, Poland, Portugal, Romania, Singapore, Slovakia, Slovenia, South Africa, South Korea, Spain, Sri Lanka, Sweden, Switzerland, Tanzania, Thailand, Turkey, Uganda, Ukraine, United Arab Emirates, United Kingdom, United States, Uruguay, Vietnam, Zimbabwe.',
+        a: 'ReadToEarn is currently available to U.S. residents only. You must be located in the United States to create an account and earn.',
       },
       {
         q: 'Can I have more than one account?',
@@ -35,7 +34,7 @@ const sections: FAQSection[] = [
       },
       {
         q: 'Is ReadToEarn free to join?',
-        a: "Yes. Creating an account is free. You only pay for an optional subscription ($4.99/mo) that unlocks ad-free browsing, priority access to limited-earning opportunities, and monthly subscriber bonus draws. Taking quizzes, earning from bounties, surveys, quick tasks, beta and sensitivity reader panels are all free to readers.",
+        a: "Yes. Creating an account is free. You only pay for an optional subscription ($4.99/mo) that unlocks ad-free browsing, priority access to limited-earning opportunities, and monthly subscriber bonus draws. Taking quizzes, surveys, quick tasks, and beta and sensitivity reader panels are all free to readers.",
       },
     ],
   },
@@ -48,7 +47,7 @@ const sections: FAQSection[] = [
       },
       {
         q: 'Why take a quiz?',
-        a: 'Quizzes are the way readers prove they read a book. When a book has an active bounty, passing the quiz earns you a cash payout. Even without a bounty, the quiz is available for fun — browse the library, read, and test your knowledge.',
+        a: 'Quizzes are the way readers prove they read a book. Browse the library, read, and test your knowledge. Quizzes are free and always available.',
       },
       {
         q: 'What if I had a technical problem during a quiz?',
@@ -61,27 +60,6 @@ const sections: FAQSection[] = [
       {
         q: 'Can I retake a quiz and still earn?',
         a: 'No. Each reader gets one attempt per book. If you already took the quiz, you cannot earn from that book again. Make your attempt count.',
-      },
-    ],
-  },
-  {
-    label: 'Bounties',
-    items: [
-      {
-        q: 'What is a bounty?',
-        a: 'An author funds a prize pool and sets a per-reader payout. When you pass that book\'s quiz during an active bounty, you earn the per-pass amount directly from the pool. No entry fee required — bounties are always free to readers.',
-      },
-      {
-        q: 'How do I find books with active bounties?',
-        a: 'Books with active bounties show a "$X/pass" badge in the library. Simply browse, pick one, read the book, and take the quiz.',
-      },
-      {
-        q: 'What happens when the pool runs out?',
-        a: 'The bounty ends and the book returns to fun-quiz-only mode. The author can fund a new pool at any time.',
-      },
-      {
-        q: 'Can I earn from a quiz if there\'s no bounty?',
-        a: 'No — without an active bounty, the quiz is just for fun. You can still take it to test your knowledge, but no payout is available.',
       },
     ],
   },
@@ -116,8 +94,6 @@ const sections: FAQSection[] = [
           <span>
             There are several ways to earn on ReadToEarn:
             <br /><br />
-            <strong>Bounties</strong> — Pass a quiz while a bounty is active and earn per-pass payouts.
-            <br /><br />
             <strong>Quick Tasks</strong> — Get paid for 1–3 minute tasks like cover voting, title testing, and blurb feedback.
             <br /><br />
             <strong>Surveys</strong> — Earn $1.00 per survey for detailed feedback on blurbs, tropes, hooks, and positioning.
@@ -138,10 +114,6 @@ const sections: FAQSection[] = [
         a: 'Yes. Standard Listing starts at $7/book and gives your book a permanent quiz and home in the library. Volume pricing is available for multiple titles.',
       },
       {
-        q: 'What is a bounty?',
-        a: 'You fund a pool and set a per-reader payout. We distribute to readers who pass your book\'s quiz. You only pay per verified pass. We keep 20%. Unused funds can be refunded after one year. Bounties are available for Wide books only — KU-enrolled books are not eligible.',
-      },
-      {
         q: 'Can I create my own quiz?',
         a: 'Yes. When you purchase a Standard Listing, you submit your own quiz questions for your book.',
       },
@@ -149,7 +121,7 @@ const sections: FAQSection[] = [
         q: 'What research services do you offer?',
         a: (
           <span>
-            Beyond standard listings and bounties, we offer:
+            Beyond standard listings, we offer:
             <br /><br />
             <strong>Quick Tasks</strong> — Pay readers to complete short tasks like cover voting, title testing, blurb testing, and hook testing. Results in hours.
             <br /><br />

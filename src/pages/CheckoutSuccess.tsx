@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { FEATURES } from '../config/features';
 import { supabase } from '../lib/supabase';
 import { logAudit } from '../lib/auditLog';
 
@@ -25,19 +24,12 @@ function isValidPendingSubmission(obj: unknown): boolean {
 
 const REDIRECT_MAP: Record<string, string> = {
   listing: '/author-dashboard',
-  bounty: '/author-dashboard',
-  competition_sponsored: '/author-dashboard',
   quick_task: '/author-dashboard',
   survey: '/author-dashboard',
   beta_reader: '/author-dashboard',
   sensitivity_reader: '/author-dashboard',
   subscription: '/profile',
   time_boost: '/profile',
-  sponsored_pin: '/bulletin-board',
-  competition_entry: FEATURES.elimination ? '/elimination' : '/sprints',
-  tournament_entry: FEATURES.elimination ? '/elimination' : '/sprints',
-  sprint_entry: '/sprints',
-  readathon_entry: FEATURES.readathon ? '/readathon' : '/profile',
 };
 
 const goTo = (path: string) => {
@@ -125,9 +117,7 @@ export const CheckoutSuccess = () => {
             <p>Your <strong>${plan} subscription</strong> is now active. You paid <strong>$${amount}</strong>.</p>
             <p>You now have access to:</p>
             <ul>
-              <li>Early access to new bounties (2 hours before free members)</li>
-              <li>Entry into the monthly subscriber giveaway</li>
-              <li>Access to exclusive sprints and competitions</li>
+              <li>Access to all research opportunities — quick tasks, surveys, and reader panels</li>
             </ul>
             <p><a href="https://joinreadtoearn.com">Head to ReadToEarn to start earning →</a></p>
             <p>— The ReadToEarn Team</p>`
@@ -161,85 +151,6 @@ export const CheckoutSuccess = () => {
                 .insert({ email, credits_total: bundleSize, credits_used: 1 });
             }
           }
-
-          const tierMap: Record<number, string> = {
-            1: 'single', 3: 'trilogy', 5: 'series', 10: 'catalog', 25: 'imprint',
-          };
-          const tier = tierMap[bundleSize] || 'single';
-
-          const { error: ambError } = await supabase.functions.invoke(
-            'process-ambassador-payout',
-            { body: { buyer_id: user.id, listing_tier: tier } }
-          );
-          if (ambError) {
-            await supabase
-              .from('payments')
-              .update({
-                status: 'succeeded_needs_ambassador_retry',
-                error_details: { error: ambError.message, attempted_at: new Date().toISOString() },
-              })
-              .eq('id', paymentLogError?.hint || '');
-            console.warn('[CheckoutSuccess] Ambassador payout pending retry:', ambError.message);
-          }
-
-        } else if (item.type === 'readathon_entry') {
-          const { error } = await supabase.from('readathon_entries').insert({
-            readathon_id: pending.readathon_id,
-            user_id: user.id,
-            entry_fee_paid: item.amount / 100,
-            paid_at: new Date().toISOString(),
-          });
-          if (error) console.error('[CheckoutSuccess] readathon_entry insert error:', error);
-
-          const entryFee = item.amount / 100;
-          const readerShare = entryFee - entryFee * 0.25;
-          const { error: poolError } = await supabase.rpc('increment_prize_pool', {
-            p_readathon_id: pending.readathon_id,
-            p_sprint_id: null,
-            p_competition_id: null,
-            p_amount: readerShare,
-          });
-          if (poolError) throw new Error('Failed to process prize pool update: ' + poolError.message);
-
-        } else if (item.type === 'sprint_entry') {
-          const { error } = await supabase.from('sprint_entries').insert({
-            sprint_id: pending.sprint_id,
-            user_id: user.id,
-            paid_at: new Date().toISOString(),
-            status: 'active',
-          });
-          if (error) console.error('[CheckoutSuccess] sprint_entry insert error:', error);
-
-          const entryFee = item.amount / 100;
-          const readerShare = entryFee - entryFee * 0.25;
-          const { error: poolError } = await supabase.rpc('increment_prize_pool', {
-            p_sprint_id: pending.sprint_id,
-            p_readathon_id: null,
-            p_competition_id: null,
-            p_amount: readerShare,
-          });
-          if (poolError) throw new Error('Failed to process prize pool update: ' + poolError.message);
-
-        } else if (item.type === 'competition_entry') {
-          const { error } = await supabase.from('competition_entries').insert({
-            competition_id: pending.competition_id,
-            user_id: user.id,
-            entry_fee_paid: item.amount / 100,
-            is_late_entry: pending.is_late_entry ?? false,
-            paid_at: new Date().toISOString(),
-            status: 'active',
-          });
-          if (error) console.error('[CheckoutSuccess] competition_entry insert error:', error);
-
-          const entryFee = item.amount / 100;
-          const readerShare = entryFee - entryFee * 0.25;
-          const { error: poolError } = await supabase.rpc('increment_prize_pool', {
-            p_competition_id: pending.competition_id,
-            p_sprint_id: null,
-            p_readathon_id: null,
-            p_amount: readerShare,
-          });
-          if (poolError) throw new Error('Failed to process prize pool update: ' + poolError.message);
 
         } else if (item.type === 'time_boost') {
           const boostCount = pending.boosts ?? item.metadata?.boosts ?? 0;
@@ -275,17 +186,13 @@ export const CheckoutSuccess = () => {
 
         } else if (pending.table) {
           const ALLOWED_TABLES = [
-  'author_bounty_submissions',
   'author_beta_reader_submissions',
-  'author_competition_submissions',
   'author_quick_task_submissions',
   'author_survey_submissions',
   'author_sensitivity_submissions',
-  'sponsored_pins',
   'subscriptions',
   'profiles',
   'user_boost_purchases',
-  'tournament_participants',
 ];
           if (!ALLOWED_TABLES.includes(pending.table)) {
             throw new Error('Invalid submission table: ' + pending.table);

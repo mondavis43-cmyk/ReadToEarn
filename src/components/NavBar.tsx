@@ -4,7 +4,7 @@ import { NotificationBell } from './NotificationBell';
 import {
   Home, BookOpen, Users, User,
   ChevronDown, Menu, X, Zap, DollarSign,
-  BarChart2, Gift, Sparkles, MessageSquare, Settings, LogOut,
+  BarChart2, Sparkles, MessageSquare, Settings, LogOut,
   FileText, BookMarked, Eye
 } from 'lucide-react';
 
@@ -40,7 +40,6 @@ const NAV_GROUPS: NavGroup[] = [
       { label: 'Author Hub', path: '/authors', icon: <Users size={15} /> },
       { label: 'Dashboard', path: '/author-dashboard', icon: <BarChart2 size={15} /> },
       { label: 'Submit Book', path: '/author-submit', icon: <BookOpen size={15} /> },
-      { label: 'Post Bounty', path: '/author-bounty', icon: <DollarSign size={15} /> },
       { label: 'Quick Tasks', path: '/author-quick-tasks', icon: <Zap size={15} /> },
       { label: 'Survey', path: '/author-survey', icon: <MessageSquare size={15} /> },
       { label: 'Beta Readers', path: '/author-beta-readers', icon: <Users size={15} /> },
@@ -51,9 +50,6 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'Community',
     icon: <MessageSquare size={16} />,
     items: [
-      { label: 'Bulletin Board', path: '/bulletin-board', icon: <MessageSquare size={15} /> },
-      { label: 'AMA Sessions', path: '/ama', icon: <MessageSquare size={15} /> },
-      { label: 'Refer & Earn', path: '/refer', icon: <Gift size={15} /> },
       { label: 'Request a Book', path: '/request-book', icon: <BookOpen size={15} /> },
       { label: 'FAQ', path: '/faq', icon: <MessageSquare size={15} /> },
     ],

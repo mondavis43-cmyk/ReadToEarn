@@ -17,11 +17,6 @@ interface Book {
   book_tropes: { trope_id: string }[];
 }
 
-interface ActiveBounty {
-  book_id: string;
-  per_pass_amount: number;
-}
-
 interface Trope {
   id: string;
   name: string;
@@ -48,7 +43,6 @@ export const Library = () => {
   const { theme, toggleTheme } = useTheme();
 
   const [books, setBooks] = useState<Book[]>([]);
-  const [activeBounties, setActiveBounties] = useState<ActiveBounty[]>([]);
   const [completedBookIds, setCompletedBookIds] = useState<Set<string>>(new Set());
   const [allTropes, setAllTropes] = useState<Trope[]>([]);
   const [loading, setLoading] = useState(true);
@@ -94,12 +88,8 @@ export const Library = () => {
         .from('books')
         .select('id, title, author, cover_url, page_count, book_type, genres, book_tropes(trope_id)')
         .eq('is_listed', true)
-        .neq('book_type', 'bulletin_board')
+        .eq('book_type', 'standard')
         .order('created_at', { ascending: false }),
-      supabase
-        .from('bounties')
-        .select('book_id, per_pass_amount')
-        .eq('status', 'active'),
       supabase.from('tropes').select('*').order('name'),
       user
         ? supabase.from('quiz_attempts').select('book_id').eq('user_id', user.id)
@@ -108,13 +98,11 @@ export const Library = () => {
 
     const [
       { data: booksData },
-      { data: bountiesData },
       { data: tropesData },
       { data: attemptsData },
     ] = await Promise.all(queries);
 
     setBooks(booksData || []);
-    setActiveBounties(bountiesData || []);
     setAllTropes(tropesData || []);
     setCompletedBookIds(new Set((attemptsData ?? []).map((a: { book_id: string }) => a.book_id)));
 
@@ -122,10 +110,6 @@ export const Library = () => {
   }, [user]);
 
   useEffect(() => { loadData(); }, [loadData]);
-
-  // Helpers
-  const getActiveBounty = (bookId: string) =>
-    activeBounties.find((b) => b.book_id === bookId);
 
   // Filter + sort
   const filtered = books
@@ -185,7 +169,7 @@ export const Library = () => {
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-[#1B2A4A] dark:text-[#F5F0E8]">Book Library</h2>
           <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">
-            Browse books, take quizzes, and earn from active bounties.
+            Browse books and take quizzes.
           </p>
         </div>
 
@@ -343,8 +327,6 @@ export const Library = () => {
         {!loading && filtered.length > 0 && (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">
             {filtered.map((book) => {
-              const bounty = getActiveBounty(book.id);
-
               return (
                 <div
                   key={book.id}
@@ -362,13 +344,6 @@ export const Library = () => {
                     ) : (
                       <div className="w-full h-full bg-[#1B2A4A] dark:bg-gray-700 flex items-center justify-center">
                         <span className="text-[#F5F0E8] text-xs text-center px-2 font-medium">{book.title}</span>
-                      </div>
-                    )}
-
-                    {/* Bounty badge */}
-                    {bounty && (
-                      <div className="absolute top-2 right-2 bg-[#D4A843] text-[#1B2A4A] text-xs font-bold px-2 py-1 rounded-full shadow">
-                        ${bounty.per_pass_amount}/pass
                       </div>
                     )}
 

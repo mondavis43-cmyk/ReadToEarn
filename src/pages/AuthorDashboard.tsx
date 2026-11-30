@@ -2,10 +2,9 @@ import { useEffect, useState, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { useNavigate } from '../hooks/useNavigate';
 import { useTheme } from '../contexts/ThemeContext';
-import { assignAuthorReferralCode } from '../lib/generateReferralCode';
 import {
-  BookOpen, Users, DollarSign, ArrowLeft, Edit2, Pin, PinOff,
-  MessageSquare, Upload, Check, Search, X, Star, BarChart2, Download, ChevronDown, ChevronUp
+  BookOpen, Users, DollarSign, ArrowLeft, Edit2,
+  Upload, Check, Search, X, BarChart2, Download, ChevronDown, ChevronUp
 } from 'lucide-react';
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -16,7 +15,7 @@ interface BookListing {
   author: string;
   cover_url: string | null;
   page_count: number;
-  book_type: 'standard' | 'bulletin_board';
+  book_type: 'standard';
   description: string | null;
 }
 
@@ -29,24 +28,6 @@ interface Question {
   wrong_answer_3: string;
 }
 
-interface AMASessionRow {
-  id: string;
-  title: string;
-  status: 'open' | 'answering' | 'closed';
-  ama_starts_at: string;
-  questions_close_at: string;
-  books?: { title: string } | null;
-}
-
-interface BountyRow {
-  id: string;
-  book_id: string;
-  pool_size: number;
-  per_pass_amount: number;
-  status: string;
-  books?: { title: string } | null;
-}
-
 interface ClaimableBook {
   id: string;
   title: string;
@@ -55,38 +36,10 @@ interface ClaimableBook {
   page_count: number;
 }
 
-interface AmbassadorPayout {
-  id: string;
-  referred_id: string;
-  listing_tier: ListingTier | null;
-  listing_fee: number;
-  payout_amount: number;
-  status: 'pending' | 'paid';
-  created_at: string;
-  paid_at: string | null;
-  referred: { email: string } | null;
-}
-
-interface AuthorProfile {
-  author_referral_code: string | null;
-}
-
 type EditTab = 'details' | 'quiz';
-type DashTab = 'books' | 'amas (coming soon)' | 'bounties' | 'ambassador' | 'results';
-type ResultTab = 'surveys' | 'beta' | 'sensitivity' | 'quick_tasks' | 'bounties';
+type DashTab = 'books' | 'results';
+type ResultTab = 'surveys' | 'beta' | 'sensitivity' | 'quick_tasks';
 interface ResultRow { [key: string]: any; }
-type ListingTier = 'single' | 'trilogy' | 'series' | 'catalog' | 'imprint';
-
-const LISTING_TIERS: Record<ListingTier, { label: string; fee: number; books: number }> = {
-  single:   { label: 'Single',   fee: 7,   books: 1  },
-  trilogy:  { label: 'Trilogy',  fee: 18,  books: 3  },
-  series:   { label: 'Series',   fee: 30,  books: 5  },
-  catalog:  { label: 'Catalog',  fee: 50,  books: 10 },
-  imprint:  { label: 'Imprint',  fee: 100, books: 25 },
-};
-
-const AMBASSADOR_PCT = 0.25;
-
 // ── Component ──────────────────────────────────────────────────────────────
 
 export const AuthorDashboard = () => {
@@ -111,13 +64,6 @@ export const AuthorDashboard = () => {
   const [totalReaders, setTotalReaders] = useState(0);
   const [totalPaid,    setTotalPaid]    = useState(0);
 
-  const [amaSessions,  setAmaSessions]  = useState<AMASessionRow[]>([]);
-  const [bounties,     setBounties]     = useState<BountyRow[]>([]);
-
-  const [authorProfile,      setAuthorProfile]      = useState<AuthorProfile | null>(null);
-  const [ambassadorPayouts,  setAmbassadorPayouts]  = useState<AmbassadorPayout[]>([]);
-  const [codeCopied,         setCodeCopied]         = useState(false);
-  const [linkCopied,         setLinkCopied]         = useState(false);
 
   const [editingBook,    setEditingBook]    = useState<BookListing | null>(null);
   const [editTab,        setEditTab]        = useState<EditTab>('details');
@@ -139,8 +85,6 @@ export const AuthorDashboard = () => {
   const [claiming,     setClaiming]     = useState<string | null>(null);
   const [claimSuccess, setClaimSuccess] = useState<string | null>(null);
 
-  const [bulletinBook,       setBulletinBook]       = useState<BookListing | null>(null);
-  const [bulletinSubmitting, setBulletinSubmitting] = useState(false);
 
   const [resultTab,     setResultTab]     = useState<ResultTab>('surveys');
   const [resultRows,    setResultRows]    = useState<ResultRow[]>([]);
@@ -176,9 +120,6 @@ export const AuthorDashboard = () => {
 
     await Promise.all([
       loadBooks(user.id),
-      loadAMA(user.id),
-      loadBounties(user.id),
-      loadAmbassador(user.id),
     ]);
 
     setLoading(false);
@@ -256,25 +197,6 @@ export const AuthorDashboard = () => {
       }));
       setResultRows(rows);
 
-    } else if (tab === 'bounties') {
-      const { data: subs } = await supabase
-        .from('author_bounty_submissions')
-        .select('id, book_title, pool_size, per_pass_amount, reader_pool, status, created_at')
-        .eq('email', authorEmail)
-        .order('created_at', { ascending: false });
-      const rows = await Promise.all((subs ?? []).map(async s => {
-        const { data: bookRow } = await supabase
-          .from('books').select('id').ilike('title', s.book_title).maybeSingle();
-        const attempts = bookRow?.id
-          ? (await supabase.from('quiz_attempts')
-              .select('id, score, passed, attempted_at')
-              .eq('book_id', bookRow.id)
-              .order('attempted_at', { ascending: false })
-            ).data ?? []
-          : [];
-        return { ...s, _responses: attempts };
-      }));
-      setResultRows(rows);
     }
 
     setResultLoading(false);
@@ -324,63 +246,6 @@ export const AuthorDashboard = () => {
       setTotalReaders(0);
       setTotalPaid(0);
     }
-  }
-
-  async function loadAMA(uid: string) {
-    const { data } = await supabase
-      .from('ama_sessions')
-      .select('id,title,status,ama_starts_at,questions_close_at,books(title)')
-      .eq('author_id', uid)
-      .order('ama_starts_at', { ascending: false });
-    setAmaSessions(data || []);
-  }
-
-  async function loadBounties(uid: string) {
-    const bookIds = books.map((b) => b.id);
-    if (bookIds.length === 0) { setBounties([]); return; }
-    const { data } = await supabase
-      .from('bounties')
-      .select('id,book_id,pool_size,per_pass_amount,status,books(title)')
-      .in('book_id', bookIds)
-      .order('created_at', { ascending: false });
-    setBounties(data || []);
-  }
-
-  async function loadAmbassador(uid: string) {
-    let { data: p } = await supabase
-      .from('profiles')
-      .select('author_referral_code')
-      .eq('id', uid)
-      .single();
-
-    if (!p?.author_referral_code) {
-      const newCode = await assignAuthorReferralCode(uid);
-      p = { author_referral_code: newCode };
-    }
-
-    setAuthorProfile(p);
-
-    const { data: pays } = await supabase
-      .from('author_ambassador_payouts')
-      .select('id,referred_id,listing_tier,listing_fee,payout_amount,status,created_at,paid_at,referred:profiles!referred_id(email)')
-      .eq('referrer_id', uid)
-      .order('created_at', { ascending: false });
-    setAmbassadorPayouts((pays as any) || []);
-  }
-
-  // ── Bulletin ──────────────────────────────────────────────────────────────
-
-  async function postToBulletin(book: BookListing) {
-    setBulletinSubmitting(true);
-    await supabase.from('books').update({ book_type: 'bulletin_board' }).eq('id', book.id);
-    setBulletinBook(null);
-    setBulletinSubmitting(false);
-    if (userId) loadBooks(userId);
-  }
-
-  async function removeFromBulletin(book: BookListing) {
-    await supabase.from('books').update({ book_type: 'standard' }).eq('id', book.id);
-    if (userId) loadBooks(userId);
   }
 
   // ── Edit modal ────────────────────────────────────────────────────────────
@@ -506,20 +371,6 @@ export const AuthorDashboard = () => {
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
-  function statusBadge(status: AMASessionRow['status']) {
-    const styles = {
-      open:      'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-      answering: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-      closed:    'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
-    };
-    const labels = { open: 'Taking Questions', answering: 'Live', closed: 'Closed' };
-    return <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${styles[status]}`}>{labels[status]}</span>;
-  }
-
-  function fmt(d: string) {
-    return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  }
-
   // ── Loading ───────────────────────────────────────────────────────────────
 
   if (loading) {
@@ -534,9 +385,6 @@ export const AuthorDashboard = () => {
 
   const tabs: { key: DashTab; label: string; icon: any }[] = [
     { key: 'books',        label: 'My Books',     icon: BookOpen      },
-    { key: 'ama',          label: 'AMAs',          icon: MessageSquare },
-    { key: 'bounties',     label: 'Bounties',      icon: DollarSign    },
-    { key: 'ambassador',   label: 'Ambassador',    icon: Star          },
     { key: 'results',      label: 'Results',       icon: BarChart2     },
   ];
 
@@ -545,7 +393,6 @@ export const AuthorDashboard = () => {
     { key: 'beta',         label: 'Beta Readers' },
     { key: 'sensitivity',  label: 'Sensitivity'  },
     { key: 'quick_tasks',  label: 'Quick Tasks'  },
-    { key: 'bounties',     label: 'Bounties'     },
   ];
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -638,12 +485,8 @@ export const AuthorDashboard = () => {
                           <h3 className={`font-semibold text-sm ${textPrimary} truncate`}>{book.title}</h3>
                           <p className={`text-xs ${textMuted}`}>{book.author}</p>
                         </div>
-                        <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${
-                          book.book_type === 'bulletin_board'
-                            ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
-                            : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
-                        }`}>
-                          {book.book_type === 'bulletin_board' ? 'Bulletin Board' : 'Standard'}
+                        <span className="text-xs px-2 py-0.5 rounded-full shrink-0 bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400">
+                          Standard
                         </span>
                       </div>
                       <div className={`flex gap-4 text-xs ${textMuted} mb-3`}>
@@ -659,97 +502,7 @@ export const AuthorDashboard = () => {
                         >
                           <Edit2 size={11} /> Edit
                         </button>
-                        {book.book_type === 'bulletin_board' ? (
-                          <button
-                            onClick={() => removeFromBulletin(book)}
-                            className="flex items-center gap-1 px-2.5 py-1 text-xs border border-gray-300 dark:border-gray-600 text-gray-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition"
-                          >
-                            <PinOff size={11} /> Remove from Bulletin
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => setBulletinBook(book)}
-                            className="flex items-center gap-1 px-2.5 py-1 text-xs border border-gray-300 dark:border-gray-600 text-gray-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition"
-                          >
-                            <Pin size={11} /> Post to Bulletin
-                          </button>
-                        )}
                       </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ══════════════════════════════════════════════════════════════════
-            AMA TAB
-        ══════════════════════════════════════════════════════════════════ */}
-        {dashTab === 'ama' && (
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className={`font-semibold ${textPrimary}`}>My AMAs</h2>
-              <p className={`text-xs ${textMuted}`}>New sessions are created by the admin team.</p>
-            </div>
-            {amaSessions.length === 0 ? (
-              <div className="text-center py-16">
-                <MessageSquare size={36} className="mx-auto text-[#D4A843]/30 mb-3" />
-                <p className={`text-sm ${textMuted}`}>No AMA sessions yet.</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {amaSessions.map((s) => (
-                  <button
-                    key={s.id}
-                    onClick={() => navigateTo(`ama/${s.id}`)}
-                    className={`w-full text-left rounded-2xl border ${cardBg} p-4 hover:border-[#D4A843]/60 transition`}
-                  >
-                    <div className="flex items-center justify-between gap-3 mb-1">
-                      <h3 className={`font-semibold text-sm ${textPrimary}`}>{s.title}</h3>
-                      {statusBadge(s.status)}
-                    </div>
-                    {s.books && <p className="text-xs text-[#D4A843] mb-1">{s.books.title}</p>}
-                    <p className={`text-xs ${textMuted}`}>AMA: {fmt(s.ama_starts_at)}</p>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ══════════════════════════════════════════════════════════════════
-            BOUNTIES TAB
-        ══════════════════════════════════════════════════════════════════ */}
-        {dashTab === 'bounties' && (
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className={`font-semibold ${textPrimary}`}>My Bounties</h2>
-              <p className={`text-xs ${textMuted}`}>Managed by the admin team.</p>
-            </div>
-            {bounties.length === 0 ? (
-              <div className="text-center py-16">
-                <DollarSign size={36} className="mx-auto text-[#D4A843]/30 mb-3" />
-                <p className={`text-sm ${textMuted}`}>No bounties set up yet.</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {bounties.map((b) => (
-                  <div key={b.id} className={`rounded-2xl border ${cardBg} p-4`}>
-                    <div className="flex items-center justify-between mb-1">
-                      <h3 className={`font-semibold text-sm ${textPrimary}`}>{b.title}</h3>
-                      <span className={`text-xs px-2 py-0.5 rounded-full ${
-                        b.is_active
-                          ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                          : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
-                      }`}>
-                        {b.is_active ? 'Active' : 'Inactive'}
-                      </span>
-                    </div>
-                    {b.books && <p className="text-xs text-[#D4A843] mb-2">{b.books.title}</p>}
-                    <div className={`flex gap-4 text-xs ${textMuted}`}>
-                      <span>${b.payout_per_reader.toFixed(2)} per reader</span>
-                      <span>${b.pool_amount.toFixed(2)} pool</span>
                     </div>
                   </div>
                 ))}
@@ -896,184 +649,8 @@ export const AuthorDashboard = () => {
                   </div>
                 ))}
 
-                {/* ── DATA TABLE STYLE: bounties ── */}
-                {resultTab === 'bounties' && resultRows.map(sub => (
-                  <div key={sub.id} className={`rounded-2xl border ${cardBg} overflow-hidden`}>
-                    <div className="p-4 flex items-start justify-between gap-3">
-                      <div>
-                        <h3 className={`font-semibold text-sm ${textPrimary}`}>{sub.book_title}</h3>
-                        <div className={`flex flex-wrap gap-x-4 text-xs ${textMuted} mt-1`}>
-                          <span>Pool: ${sub.pool_size}</span>
-                          <span>${sub.per_pass_amount}/pass</span>
-                          <span>{(sub._responses ?? []).length} attempts</span>
-                          <span>{(sub._responses ?? []).filter((r: any) => r.passed).length} passed</span>
-                          <span className={`px-1.5 py-0.5 rounded-full ${
-                            sub.status === 'active' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
-                          }`}>{sub.status}</span>
-                        </div>
-                      </div>
-                      <button onClick={() => exportCSV(sub)} className="flex items-center gap-1 px-2.5 py-1 text-xs border border-[#D4A843]/40 text-[#D4A843] rounded-lg hover:bg-[#D4A843]/10 transition shrink-0">
-                        <Download size={11} /> CSV
-                      </button>
-                    </div>
-                    {(sub._responses ?? []).length > 0 && (
-                      <div className={`border-t ${divider} overflow-x-auto`}>
-                        <table className="w-full text-xs">
-                          <thead>
-                            <tr className={`${isDark ? 'bg-white/5' : 'bg-gray-50'}`}>
-                              <th className={`px-4 py-2 text-left font-medium ${textMuted}`}>Score</th>
-                              <th className={`px-4 py-2 text-left font-medium ${textMuted}`}>Result</th>
-                              <th className={`px-4 py-2 text-left font-medium ${textMuted}`}>Date</th>
-                            </tr>
-                          </thead>
-                          <tbody className={`divide-y ${isDark ? 'divide-white/5' : 'divide-gray-100'}`}>
-                            {(sub._responses as any[]).map((r, i) => (
-                              <tr key={r.id ?? i}>
-                                <td className={`px-4 py-2 ${textPrimary}`}>{r.score}</td>
-                                <td className={`px-4 py-2`}>
-                                  <span className={`px-1.5 py-0.5 rounded-full ${r.passed ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400'}`}>
-                                    {r.passed ? 'Passed' : 'Failed'}
-                                  </span>
-                                </td>
-                                <td className={`px-4 py-2 ${textMuted}`}>{r.attempted_at ? new Date(r.attempted_at).toLocaleDateString() : '—'}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </div>
-                ))}
-
               </div>
             )}
-          </div>
-        )}
-
-        {/* ══════════════════════════════════════════════════════════════════
-            AMBASSADOR TAB
-        ══════════════════════════════════════════════════════════════════ */}
-        {dashTab === 'ambassador' && (
-          <div>
-            <div className="mb-6">
-              <h2 className={`font-semibold ${textPrimary} mb-1`}>Author Ambassador Program</h2>
-              <p className={`text-sm ${textMuted}`}>
-                Refer another author. When they buy their first listing, you earn 25% of the listing fee — automatically credited to your payout balance.
-              </p>
-            </div>
-
-            <div className={`rounded-2xl border ${cardBg} p-4 mb-6`}>
-              <p className={`text-xs font-semibold ${textMuted} uppercase tracking-wide mb-3`}>Listing Tiers & Your Cut</p>
-              <div className="grid grid-cols-5 gap-2">
-                {(Object.entries(LISTING_TIERS) as [ListingTier, typeof LISTING_TIERS[ListingTier]][]).map(([key, tier]) => (
-                  <div key={key} className="text-center">
-                    <p className={`text-xs font-semibold ${textPrimary}`}>{tier.label}</p>
-                    <p className={`text-xs ${textMuted}`}>{tier.books} {tier.books === 1 ? 'book' : 'books'}</p>
-                    <p className="text-xs text-[#D4A843] font-bold mt-1">+${(tier.fee * AMBASSADOR_PCT).toFixed(2)}</p>
-                    <p className={`text-xs ${textMuted}`}>(${tier.fee} fee)</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className={`rounded-2xl border ${cardBg} p-5 mb-6`}>
-              <p className={`text-xs font-semibold ${textMuted} uppercase tracking-wide mb-3`}>Your Referral Code</p>
-              {authorProfile?.author_referral_code ? (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <div className={`flex-1 px-4 py-2.5 rounded-xl font-mono text-lg font-bold tracking-widest text-[#D4A843] ${isDark ? 'bg-[#D4A843]/10' : 'bg-[#D4A843]/5'} border border-[#D4A843]/30`}>
-                      {authorProfile.author_referral_code}
-                    </div>
-                    <button
-                      onClick={() => {
-                        navigator.clipboard.writeText(authorProfile.author_referral_code!);
-                        setCodeCopied(true);
-                        setTimeout(() => setCodeCopied(false), 2000);
-                      }}
-                      className="px-3 py-2.5 rounded-xl border border-[#D4A843]/40 text-[#D4A843] hover:bg-[#D4A843]/10 transition text-xs font-medium flex items-center gap-1.5"
-                    >
-                      {codeCopied ? <><Check size={12} /> Copied!</> : 'Copy Code'}
-                    </button>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className={`flex-1 px-3 py-2 rounded-xl text-xs ${textMuted} truncate ${isDark ? 'bg-[#1B2A4A]/60' : 'bg-gray-50'} border ${isDark ? 'border-gray-700' : 'border-gray-200'}`}>
-                      {window.location.origin}/signup?author_ref={authorProfile.author_referral_code}
-                    </div>
-                    <button
-                      onClick={() => {
-                        navigator.clipboard.writeText(`${window.location.origin}/signup?author_ref=${authorProfile.author_referral_code}`);
-                        setLinkCopied(true);
-                        setTimeout(() => setLinkCopied(false), 2000);
-                      }}
-                      className="px-3 py-2 rounded-xl border border-[#D4A843]/40 text-[#D4A843] hover:bg-[#D4A843]/10 transition text-xs font-medium flex items-center gap-1.5 shrink-0"
-                    >
-                      {linkCopied ? <><Check size={12} /> Copied!</> : 'Copy Link'}
-                    </button>
-                  </div>
-                  <p className={`text-xs ${textMuted}`}>
-                    Share your code or link. When a referred author buys their first listing, your cut is credited automatically.
-                  </p>
-                </div>
-              ) : (
-                <p className={`text-sm ${textMuted}`}>No referral code assigned yet. Contact support to get yours.</p>
-              )}
-            </div>
-
-            {ambassadorPayouts.length > 0 && (
-              <div className="grid grid-cols-3 gap-3 mb-6">
-                {[
-                  { label: 'Total Referred', value: ambassadorPayouts.length },
-                  {
-                    label: 'Pending',
-                    value: `$${ambassadorPayouts.filter((p) => p.status === 'pending').reduce((s, p) => s + p.payout_amount, 0).toFixed(2)}`,
-                  },
-                  {
-                    label: 'Paid Out',
-                    value: `$${ambassadorPayouts.filter((p) => p.status === 'paid').reduce((s, p) => s + p.payout_amount, 0).toFixed(2)}`,
-                  },
-                ].map(({ label, value }) => (
-                  <div key={label} className={`rounded-xl border ${cardBg} p-3 text-center`}>
-                    <p className={`text-xs ${textMuted} mb-1`}>{label}</p>
-                    <p className={`font-bold ${textPrimary}`}>{value}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div>
-              <p className={`text-xs font-semibold ${textMuted} uppercase tracking-wide mb-3`}>Referral History</p>
-              {ambassadorPayouts.length === 0 ? (
-                <div className="text-center py-12">
-                  <Star size={36} className="mx-auto text-[#D4A843]/30 mb-3" />
-                  <p className={`text-sm ${textMuted}`}>No referrals yet. Share your code to start earning.</p>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {ambassadorPayouts.map((p) => (
-                    <div key={p.id} className={`rounded-xl border ${cardBg} p-4 flex items-center justify-between gap-3`}>
-                      <div className="min-w-0">
-                        <p className={`text-sm font-medium ${textPrimary} truncate`}>{p.referred?.email ?? 'Author'}</p>
-                        <div className={`flex gap-3 text-xs ${textMuted} mt-0.5`}>
-                          {p.listing_tier && <span>{LISTING_TIERS[p.listing_tier]?.label} listing</span>}
-                          <span>${p.listing_fee.toFixed(2)} fee</span>
-                          <span>{fmt(p.created_at)}</span>
-                        </div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <p className="text-sm font-bold text-[#D4A843]">+${p.payout_amount.toFixed(2)}</p>
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${
-                          p.status === 'paid'
-                            ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                            : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
-                        }`}>
-                          {p.status === 'paid' ? 'Paid' : 'Pending'}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
           </div>
         )}
 
@@ -1184,35 +761,6 @@ export const AuthorDashboard = () => {
                   )}
                 </div>
               )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ══════════════════════════════════════════════════════════════════
-          BULLETIN CONFIRM MODAL
-      ══════════════════════════════════════════════════════════════════ */}
-      {bulletinBook && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-          <div className={`w-full max-w-sm rounded-2xl border ${cardBg} p-6`}>
-            <h3 className={`font-semibold ${textPrimary} mb-2`}>Post to Bulletin Board?</h3>
-            <p className={`text-sm ${textMuted} mb-5`}>
-              <span className="font-medium text-[#D4A843]">{bulletinBook.title}</span> will be listed on the public Bulletin Board. You can remove it at any time.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setBulletinBook(null)}
-                className={`flex-1 py-2 rounded-lg text-sm border ${isDark ? 'border-gray-600 text-gray-400' : 'border-gray-300 text-gray-500'} hover:bg-gray-100 dark:hover:bg-gray-700 transition`}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => postToBulletin(bulletinBook)}
-                disabled={bulletinSubmitting}
-                className="flex-1 py-2 rounded-lg text-sm bg-[#D4A843] text-[#1B2A4A] font-semibold hover:bg-[#c49a3a] disabled:opacity-50 transition"
-              >
-                {bulletinSubmitting ? 'Posting...' : 'Post It'}
-              </button>
             </div>
           </div>
         </div>

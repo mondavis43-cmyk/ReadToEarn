@@ -1,5 +1,4 @@
 import { useEffect, useState, useRef } from 'react';
-import { FEATURES } from '../config/features';
 import { supabase } from '../lib/supabase';
 import { useTheme } from '../contexts/ThemeContext';
 import {
@@ -12,7 +11,6 @@ const TICKER_ITEMS = [
   '📋 Quick Task: "Which cover grabs you?" — 32 responses collected',
   '📝 Survey: "What tropes do you love?" — 18 responses collected',
   '📚 Panel: "Rate this first chapter" — 12 responses collected',
-  '💰 Bounty: "Pass the quiz on Starfall" — 8 spots remaining',
   '📋 Quick Task: "Pick your favorite blurb" — 25 responses collected',
   '📝 Survey: "Ad creative testing" — 22 responses collected',
 ];
@@ -224,12 +222,6 @@ export const Home = () => {
               body: 'Read a first chapter or sample, answer structured questions, and earn. Get recruited for beta reading off-platform.',
             },
             {
-              icon: <DollarSign className="w-5 h-5" />,
-              title: 'Author Bounties',
-              time: 'per quiz',
-              body: 'Pass a book quiz on a Wide author\'s title and earn from their bounty pool. Funds only available until the pool runs dry.',
-            },
-            {
               icon: <Users className="w-5 h-5" />,
               title: 'Sensitivity Panels',
               time: '15–20 min',
@@ -285,11 +277,6 @@ export const Home = () => {
                 icon: <BookOpen className="w-5 h-5" style={{ color: gold }} />,
                 title: 'Listings + Quizzes',
                 body: 'List your book in the library with an always-available quiz. Readers discover you while browsing.',
-              },
-              {
-                icon: <DollarSign className="w-5 h-5" style={{ color: gold }} />,
-                title: 'Bounties (Wide Authors Only)',
-                body: 'Fund a quiz-pass bounty pool. Readers earn when they pass your book quiz until the pool runs dry.',
               },
             ].map(({ icon, title, body }) => (
               <div

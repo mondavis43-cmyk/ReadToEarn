@@ -11,7 +11,6 @@ export type AuditAction =
   | 'payment_success'
   | 'payment_failed'
   | 'pre_registration'
-  | 'competition_entry'
   | 'admin_action';
 
 export interface AuditLogEntry {

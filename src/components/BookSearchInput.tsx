@@ -72,7 +72,7 @@ export const BookSearchInput = ({
       const { data } = await supabase
   .from('books')
   .select('id, title, author, genre')
-  .neq('book_type', 'bulletin_board')
+  .eq('book_type', 'standard')
   .ilike('title', `%${query.trim()}%`)
   .order('title', { ascending: true })
   .limit(20);

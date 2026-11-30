@@ -1,4 +1,4 @@
-import { BookOpen, Users, Star, ArrowRight, ShieldCheck, Zap, ClipboardList, MessageSquare, Eye, HelpCircle, Pin, Gift } from 'lucide-react';
+import { BookOpen, Users, Star, ArrowRight, ShieldCheck, ClipboardList, MessageSquare, Eye } from 'lucide-react';
 import { useNavigate } from '../hooks/useNavigate';
 import { useTheme } from '../contexts/ThemeContext';
 
@@ -178,30 +178,6 @@ export const Authors = () => {
           </div>
         </div>
 
-        {/* Bounties */}
-        <div className="mb-16">
-          <h2 className={`font-serif text-3xl mb-2 ${textPrimary}`}>Bounties (Wide Only)</h2>
-          <p className={`text-sm mb-8 ${textMuted}`}>
-            If you're a wide author (aka you publish your ebook across multiple retailers) fund a quiz-pass bounty pool for your Wide book. Readers earn when they pass your book quiz. You pay only for results.
-          </p>
-
-          <div className={`rounded-xl border p-6 transition-colors ${cardBg}`}>
-            <div className="flex items-start gap-4">
-              <Zap className="text-[#D4A843] mt-0.5 shrink-0" size={22} />
-              <div className="flex-1">
-                <h3 className={`font-serif text-lg mb-1 ${textPrimary}`}>Author Bounties</h3>
-                <p className={`text-sm ${textMuted}`}>
-                  Set a pool ($25 minimum). Readers earn per quiz pass. 80% goes to readers, 20% platform fee. When the pool runs dry, the quiz stays open for fun.
-                </p>
-                <p className="text-xs mt-2 font-medium text-[#D4A843]">From $25 — pay per verified quiz pass</p>
-                <button onClick={() => navigateTo('/author-bounty')} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#D4A843] hover:underline">
-                  Set up a bounty <ArrowRight size={14} />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* Free Author Tools */}
         <div className="mb-16">
           <h2 className={`font-serif text-3xl mb-2 ${textPrimary}`}>Free Author Tools</h2>
@@ -210,72 +186,6 @@ export const Authors = () => {
           </p>
 
           <div className="space-y-4">
-
-            {/* Author AMA */}
-            <div className={`rounded-xl border p-6 transition-colors ${cardBg}`}>
-              <div className="flex items-start gap-4">
-                <HelpCircle className="text-[#D4A843] mt-0.5 shrink-0" size={22} />
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className={`font-serif text-lg ${textPrimary}`}>Author AMA</h3>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#D4A843]/15 text-[#D4A843] border border-[#D4A843]/30">
-                      Coming Soon
-                    </span>
-                  </div>
-                  <p className={`text-sm ${textMuted}`}>
-                    Host a Reddit-style Q&A directly on the platform. Readers submit questions, you answer. Free promotion, direct access to your audience, no social media drama.
-                  </p>
-                  <button
-                    onClick={() => navigateTo('/ama-request')}
-                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#D4A843] hover:underline"
-                  >
-                    Request an AMA <ArrowRight size={12} />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Bulletin Board */}
-            <div className={`rounded-xl border p-6 transition-colors ${cardBg}`}>
-              <div className="flex items-start gap-4">
-                <Pin className="text-[#D4A843] mt-0.5 shrink-0" size={22} />
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className={`font-serif text-lg ${textPrimary}`}>Bulletin Board</h3>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#D4A843]/15 text-[#D4A843] border border-[#D4A843]/30">
-                      Free
-                    </span>
-                  </div>
-                  <p className={`text-sm ${textMuted}`}>
-                    Post your new release or upcoming book on our reader bulletin board. Includes cover, one-line blurb, genre, release date, and your link.
-                  </p>
-                  <button
-                    onClick={() => navigateTo('/bulletin-submit')}
-                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#D4A843] hover:underline"
-                  >
-                    Post to bulletin board <ArrowRight size={14} />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Author Ambassador */}
-            <div className={`rounded-xl border p-6 transition-colors ${cardBg}`}>
-              <div className="flex items-start gap-4">
-                <Gift className="text-[#D4A843] mt-0.5 shrink-0" size={22} />
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className={`font-serif text-lg ${textPrimary}`}>Author Ambassador Program</h3>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#D4A843]/15 text-[#D4A843] border border-[#D4A843]/30">
-                      Free
-                    </span>
-                  </div>
-                  <p className={`text-sm ${textMuted}`}>
-                    Refer another author who buys a listing and earn 25% of their first listing fee. Share your referral link, they sign up and pay, you get credited automatically.
-                  </p>
-                </div>
-              </div>
-            </div>
 
           </div>
         </div>

@@ -85,7 +85,7 @@ const AuthorBetaReaders = () => {
       .map((q, i) => ({ id: String(i + 1), question: q.trim(), required: false }));
 
     sessionStorage.setItem("checkoutItem", JSON.stringify({
-      type:   "competition_sponsored",
+      type:   "beta_reader",
       label:  `Beta Readers — ${selectedPkg!.label} (${selectedPkg!.readers} readers) — ${form.bookTitle}`,
       amount: selectedPkg!.cents,
       metadata: {

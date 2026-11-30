@@ -217,13 +217,6 @@ export const Signup = () => {
     }
 
     // ── Build profile payload ──────────────────────────────────────────────
-    // NOTE: referral_code is NOT generated here.
-    // It is generated when the user upgrades to a paid plan.
-    // We only capture referred_by (who sent them) at signup.
-    const urlParams  = new URLSearchParams(window.location.search);
-    const referredBy = urlParams.get('ref') || null;
-    const authorReferredBy = urlParams.get('author_ref') || null;
-
     const dob = `${dobYear}-${String(dobMonth).padStart(2, '0')}-${String(dobDay).padStart(2, '0')}`;
 
     const profilePayload: Record<string, any> = {
@@ -234,9 +227,6 @@ export const Signup = () => {
       tos_accepted_at: new Date().toISOString(),
       role,
     };
-
-    if (referredBy) profilePayload.referred_by = referredBy;
-    if (authorReferredBy) profilePayload.author_referred_by = authorReferredBy;
 
     // ── Write profile ──────────────────────────────────────────────────────
     const { error: profileError } = await supabase

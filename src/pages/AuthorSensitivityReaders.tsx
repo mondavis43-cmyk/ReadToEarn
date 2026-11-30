@@ -152,7 +152,7 @@ const handleCheckout = () => {
   );
 
   sessionStorage.setItem('checkoutItem', JSON.stringify({
-    type: 'competition_sponsored',
+    type: 'sensitivity_reader',
     label: `Sensitivity Readers — ${selectedPackage.label} (${selectedPackage.readers} readers) — ${bookTitle}`,
     amount: selectedPackage.cents,
     metadata: {
