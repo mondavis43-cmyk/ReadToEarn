@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from '../hooks/useNavigate';
 import { useTheme } from '../contexts/ThemeContext';
-import { ArrowLeft, ExternalLink, Zap, Bell, BellOff } from 'lucide-react';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
 
 interface Book {
   id: string;
@@ -11,7 +11,7 @@ interface Book {
   author: string;
   cover_url: string | null;
   page_count: number;
-  book_type: 'standard' | 'bulletin_board';
+  book_type: 'standard';
   description: string | null;
   genre: string | null;
   geniuslink_url: string | null;
@@ -34,13 +34,6 @@ interface TropeSuggestion {
   status: string;
 }
 
-interface Bounty {
-  id: string;
-  pool_size: number;
-  per_pass_amount: number;
-  status: string;
-}
-
 export const BookPage = () => {
   const { user } = useAuth();
   const { navigateTo } = useNavigate();
@@ -56,10 +49,6 @@ export const BookPage = () => {
   const [userSuggestions, setUserSuggestions] = useState<TropeSuggestion[]>([]);
   const [tropeMessage, setTropeMessage] = useState('');
 
-  const [activeBounty, setActiveBounty] = useState<Bounty | null>(null);
-  const [isNotified, setIsNotified] = useState(false);
-  const [notifyLoading, setNotifyLoading] = useState(false);
-
   const bookId = window.location.pathname.split('/').pop();
   const isAdmin = user?.email === 'mondavis43@gmail.com';
 
@@ -69,9 +58,6 @@ export const BookPage = () => {
   const textMuted = isDark ? 'text-[#F5F0E8]/60' : 'text-[#1B2A4A]/60';
   const textFaint = isDark ? 'text-[#F5F0E8]/40' : 'text-[#1B2A4A]/40';
   const borderFaint = isDark ? 'border-[#F5F0E8]/10' : 'border-[#1B2A4A]/10';
-  const cardBg = isDark
-    ? 'bg-[#1B2A4A]/40 border-[#D4A843]/20'
-    : 'bg-white border-[#D4A843]/30';
   const inputCls = `flex-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#D4A843] transition ${
     isDark
       ? 'bg-[#F5F0E8]/5 border-[#F5F0E8]/15 text-[#F5F0E8] placeholder-[#F5F0E8]/30'
@@ -85,8 +71,6 @@ export const BookPage = () => {
   useEffect(() => {
     if (book) {
       loadTropes();
-      loadEarningEvents();
-      loadNotifyStatus();
     }
   }, [book, user]);
 
@@ -116,52 +100,6 @@ export const BookPage = () => {
     if (bookTropesResult.data) setBookTropes(bookTropesResult.data as BookTrope[]);
     if (allTropesResult.data) setAllTropes(allTropesResult.data);
     if (suggestionsResult.data) setUserSuggestions(suggestionsResult.data);
-  };
-
-  const loadEarningEvents = async () => {
-    if (!book) return;
-
-    const { data: bountyResult } = await supabase
-      .from('bounties')
-      .select('id, pool_size, per_pass_amount, status')
-      .eq('book_id', book.id)
-      .eq('status', 'active')
-      .maybeSingle();
-
-    if (bountyResult) setActiveBounty(bountyResult);
-  };
-
-  const loadNotifyStatus = async () => {
-    if (!user || !book) return;
-    const { data } = await supabase
-      .from('book_notifications')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('book_id', book.id)
-      .maybeSingle();
-    setIsNotified(!!data);
-  };
-
-  const handleToggleNotify = async () => {
-    if (!user || !book) return;
-    setNotifyLoading(true);
-
-    if (isNotified) {
-      await supabase
-        .from('book_notifications')
-        .delete()
-        .eq('user_id', user.id)
-        .eq('book_id', book.id);
-      setIsNotified(false);
-    } else {
-      await supabase.from('book_notifications').insert({
-        user_id: user.id,
-        book_id: book.id,
-      });
-      setIsNotified(true);
-    }
-
-    setNotifyLoading(false);
   };
 
   const handleAddTrope = async () => {
@@ -286,32 +224,6 @@ export const BookPage = () => {
             {/* Earning Events */}
             <div className="space-y-3 mb-8">
 
-              {/* Active Bounty */}
-              {activeBounty && (
-                <div className={`rounded-xl border p-4 ${cardBg}`}>
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <Zap className="w-4 h-4 text-[#D4A843]" />
-                        <span className="text-xs font-semibold uppercase tracking-wide text-[#D4A843]">
-                          Active Bounty
-                        </span>
-                      </div>
-                      <p className="text-2xl font-bold text-[#D4A843]">
-                        ${activeBounty.per_pass_amount.toFixed(2)}{' '}
-                        <span className={`text-sm font-normal ${textMuted}`}>per quiz pass</span>
-                      </p>
-                      <p className={`text-sm mt-1 ${textMuted}`}>
-                        ${activeBounty.pool_size.toFixed(0)} pool
-                      </p>
-                    </div>
-                    <span className="text-xs bg-green-500/20 text-green-400 border border-green-500/30 px-2 py-1 rounded-full font-medium shrink-0">
-                      Live
-                    </span>
-                  </div>
-                </div>
-              )}
-
               {/* Take Quiz — always available */}
               <button
                 onClick={() => navigateTo(`/quiz/${book.id}`)}
@@ -319,43 +231,6 @@ export const BookPage = () => {
               >
                 Take Quiz
               </button>
-
-              {/* Bounty notification */}
-              {!activeBounty && (
-                <div className={`rounded-xl border p-4 ${isDark ? 'bg-[#1B2A4A]/30 border-[#F5F0E8]/10' : 'bg-[#1B2A4A]/5 border-[#1B2A4A]/10'}`}>
-                  <p className={`text-sm font-medium mb-1 ${textPrimary}`}>
-                    No active bounty on this book yet.
-                  </p>
-                  <p className={`text-xs mb-3 ${textFaint}`}>
-                    Get notified the moment an author adds a bounty here.
-                  </p>
-                  <button
-                    onClick={handleToggleNotify}
-                    disabled={notifyLoading}
-                    className={`flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border transition disabled:opacity-50 ${
-                      isNotified
-                        ? isDark
-                          ? 'bg-[#D4A843]/10 border-[#D4A843]/30 text-[#D4A843]'
-                          : 'bg-[#D4A843]/15 border-[#D4A843]/40 text-[#D4A843]'
-                        : isDark
-                        ? 'bg-[#F5F0E8]/5 border-[#F5F0E8]/15 text-[#F5F0E8] hover:border-[#D4A843]/40'
-                        : 'bg-white border-[#1B2A4A]/15 text-[#1B2A4A] hover:border-[#D4A843]'
-                    }`}
-                  >
-                    {isNotified ? (
-                      <>
-                        <BellOff className="w-4 h-4" />
-                        Notifications On — tap to remove
-                      </>
-                    ) : (
-                      <>
-                        <Bell className="w-4 h-4" />
-                        Notify Me
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
             </div>
 
             {/* Description */}

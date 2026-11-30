@@ -12,7 +12,7 @@ cover_url: string | null;
 page_count: number;
 description: string | null;
 geniuslink_url: string | null;
-book_type: 'standard' | 'bulletin_board';
+book_type: 'standard';
 genres: string[];
 is_master_quiz: boolean;
 }
@@ -34,7 +34,7 @@ cover_url: string;
 page_count: string;
 description: string;
 geniuslink_url: string;
-book_type: 'standard' | 'bulletin_board';
+book_type: 'standard';
 genres: string[];
 }
 
@@ -211,7 +211,6 @@ async function handleSaveBook() {
       author: newBook.author,
       cover_url: newBook.cover_url || null,
       page_count: parseInt(newBook.page_count),
-      bounty_amount: 0,
       is_listed: true,
       description: newBook.description || null,
       geniuslink_url: newBook.geniuslink_url || null,
@@ -358,7 +357,6 @@ return (
           <input className={inputClass} placeholder="Geniuslink URL" value={editingBook.geniuslink_url || ''} onChange={(e) => setEditingBook({ ...editingBook, geniuslink_url: e.target.value })} />
           <select className={selectClass} value={editingBook.book_type} onChange={(e) => setEditingBook({ ...editingBook, book_type: e.target.value as Book['book_type'] })}>
             <option value="standard">Standard Listing</option>
-            <option value="bulletin_board">Bulletin Board</option>
           </select>
         </div>
         <textarea className={inputClass} placeholder="Description" rows={3} value={editingBook.description || ''} onChange={(e) => setEditingBook({ ...editingBook, description: e.target.value })} />
@@ -461,7 +459,6 @@ return (
               <input className={inputClass} placeholder="Geniuslink URL" value={newBook.geniuslink_url} onChange={(e) => setNewBook({ ...newBook, geniuslink_url: e.target.value })} />
               <select className={selectClass} value={newBook.book_type} onChange={(e) => setNewBook({ ...newBook, book_type: e.target.value as NewBook['book_type'] })}>
                 <option value="standard">Standard Listing</option>
-                <option value="bulletin_board">Bulletin Board</option>
               </select>
             </div>
             <textarea className={inputClass} placeholder="Description" rows={3} value={newBook.description} onChange={(e) => setNewBook({ ...newBook, description: e.target.value })} />
@@ -515,8 +512,8 @@ return (
                     <p className="text-xs text-[#6B7280] dark:text-gray-400">{book.author} · {book.page_count} pages</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${book.book_type === 'bulletin_board' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' : 'bg-[#D4A843]/20 text-[#D4A843]'}`}>
-                      {book.book_type === 'bulletin_board' ? 'Bulletin Board' : 'Standard'}
+                    <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-[#D4A843]/20 text-[#D4A843]">
+                      Standard
                     </span>
                     <button onClick={() => handleEditBook(book)} className="text-[#6B7280] hover:text-[#1B2A4A] dark:hover:text-[#F5F0E8]">
                       <Pencil size={15} />

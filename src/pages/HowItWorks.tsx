@@ -9,7 +9,6 @@ export const HowItWorks = () => {
   const textPrimary = isDark ? 'text-[#F5F0E8]' : 'text-[#1B2A4A]';
   const textMuted = isDark ? 'text-[#F5F0E8]/70' : 'text-[#1B2A4A]/70';
   const cardBg = isDark ? 'bg-[#1B2A4A]/40 border-[#D4A843]/20' : 'bg-white border-[#D4A843]/30';
-  const divider = isDark ? 'border-[#D4A843]/20' : 'border-[#D4A843]/30';
 
   return (
     <div className={`min-h-screen transition-colors duration-300 ${isDark ? 'bg-[#0f1623]' : 'bg-[#F5F0E8]'}`}>
@@ -45,8 +44,7 @@ export const HowItWorks = () => {
           </h1>
           <p className={`text-base max-w-2xl mx-auto leading-relaxed ${textMuted}`}>
             ReadToEarn is an author research marketplace. Authors pay for real reader feedback 
-            through quick tasks, surveys, and panels. Readers get paid for their time. 
-            Wide authors can also fund bounty pools for verified quiz passes.
+            through quick tasks, surveys, and panels. Readers get paid for their time.
           </p>
         </div>
 
@@ -60,7 +58,6 @@ export const HowItWorks = () => {
               'Complete a task — vote on a cover, answer survey questions, or read a sample chapter and give feedback.',
               'Get paid per completed task. Earnings go to your account balance instantly.',
               'Cash out via bank transfer or Wise once you hit $10.',
-              'Wide authors may also fund bounty pools where you can pass their book quiz and earn from the pool.',
             ].map((step, i) => (
               <div key={i} className={`rounded-xl border p-5 flex items-start gap-4 transition-colors ${cardBg}`}>
                 <span className="text-[#D4A843] font-serif text-xl font-bold shrink-0 w-6 text-center">{i + 1}</span>
@@ -145,23 +142,6 @@ export const HowItWorks = () => {
               </div>
             </div>
 
-            {/* Bounties */}
-            <div className={`rounded-xl border p-6 transition-colors ${cardBg}`}>
-              <div className="flex items-center gap-3 mb-3">
-                <DollarSign className="text-[#D4A843] shrink-0" size={22} />
-                <h3 className={`font-serif text-xl ${textPrimary}`}>Author Bounties</h3>
-                <span className={`text-xs ${textMuted} italic`}>— per quiz pass</span>
-              </div>
-              <p className={`text-sm mb-4 ${textMuted}`}>
-                Wide authors fund a pool and pay per quiz pass. Read their book, take the 10-question quiz 
-                in 8 minutes, and pass to earn.  When the pool runs dry, the quiz stays open for fun.
-              </p>
-              <div className={`text-xs rounded-lg p-3 border-l-2 border-[#D4A843] ${isDark ? 'bg-[#1B2A4A]/60' : 'bg-[#F5F0E8]'}`}>
-                <p className={`font-semibold mb-1 ${textPrimary}`}>Example</p>
-                <p className={textMuted}>An author funds a $50 bounty pool at $1 per pass. 40 readers can pass the quiz and earn $1 each. The platform keeps 20% ($10), readers earn $40 total.</p>
-              </div>
-            </div>
-
           </div>
         </div>
 
@@ -183,14 +163,6 @@ export const HowItWorks = () => {
               <p className={`text-sm ${textMuted}`}>
                 List your book in the library with an always-available quiz. Readers discover you while 
                 browsing. Single listing: $7.
-              </p>
-            </div>
-            <div className={`rounded-xl border p-6 transition-colors ${cardBg}`}>
-              <DollarSign className="text-[#D4A843] mb-3" size={22} />
-              <h3 className={`font-serif text-lg mb-2 ${textPrimary}`}>Bounties (Wide)</h3>
-              <p className={`text-sm ${textMuted}`}>
-                Fund a quiz-pass bounty pool. Readers earn when they pass your book quiz. You pay only 
-                for results. Minimum $25 pool. 20% platform fee.
               </p>
             </div>
             <div className={`rounded-xl border p-6 transition-colors ${cardBg}`}>

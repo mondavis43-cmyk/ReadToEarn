@@ -4,7 +4,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { CheckCircle, XCircle, Clock, ChevronDown, ChevronUp, Edit2, Save, X } from 'lucide-react';
 
 type SubmissionStatus = 'pending' | 'pending_payment' | 'approved' | 'rejected' | 'paid' | 'active';
-type Tab = 'bounties' | 'competitions' | 'quick_tasks' | 'surveys' | 'beta' | 'sensitivity';
+type Tab = 'quick_tasks' | 'surveys' | 'beta' | 'sensitivity';
 
 interface Question {
 id: string;
@@ -13,8 +13,6 @@ required: boolean;
 }
 
 const TAB_LABELS: Record<Tab, string> = {
-bounties:     'Bounties',
-competitions: 'Competitions',
 quick_tasks:  'Quick Tasks',
 surveys:      'Surveys',
 beta:         'Beta Readers',
@@ -22,8 +20,6 @@ sensitivity:  'Sensitivity Readers',
 };
 
 const TAB_TABLES: Record<Tab, string> = {
-bounties:     'author_bounty_submissions',
-competitions: 'author_competition_submissions',
 quick_tasks:  'author_quick_task_submissions',
 surveys:      'author_survey_submissions',
 beta:         'author_beta_reader_submissions',
@@ -31,8 +27,6 @@ sensitivity:  'author_sensitivity_submissions',
 };
 
 const TAB_DEFAULT_STATUS: Record<Tab, SubmissionStatus | 'all'> = {
-bounties:     'pending_payment',
-competitions: 'pending_payment',
 quick_tasks:  'pending_payment',
 surveys:      'pending_payment',
 beta:         'pending',
@@ -42,23 +36,6 @@ sensitivity:  'pending_payment',
 const STATUS_FILTER_OPTIONS: SubmissionStatus[] = ['pending_payment', 'pending', 'approved', 'rejected', 'paid', 'active'];
 
 const DETAIL_FIELDS: Record<Tab, { key: string; label: string }[]> = {
-bounties: [
-  { key: 'book_title',        label: 'Book Title' },
-  { key: 'pool_size',         label: 'Pool Size ($)' },
-  { key: 'platform_fee',      label: 'Platform Fee ($)' },
-  { key: 'reader_pool',       label: 'Reader Pool ($)' },
-  { key: 'per_pass_amount',   label: 'Per Pass ($)' },
-  { key: 'estimated_readers', label: 'Est. Readers' },
-],
-competitions: [
-  { key: 'book_titles',      label: 'Book Titles' },
-  { key: 'tier_label',       label: 'Tier' },
-  { key: 'price',            label: 'Entry Fee ($)' },
-  { key: 'platform_fee',     label: 'Platform Fee ($)' },
-  { key: 'prize_pool',       label: 'Prize Pool ($)' },
-  { key: 'competition_type', label: 'Type' },
-  { key: 'notes',            label: 'Notes' },
-],
 quick_tasks: [
   { key: 'book_title',          label: 'Book Title' },
   { key: 'task_type',           label: 'Task Type' },
@@ -102,23 +79,6 @@ sensitivity: [
 };
 
 const EDITABLE_FIELDS: Record<Tab, { key: string; label: string; type: 'input' | 'textarea' | 'datetime' }[]> = {
-bounties: [
-  { key: 'pool_size',         label: 'Pool Size ($)',    type: 'input'    },
-  { key: 'platform_fee',      label: 'Platform Fee ($)', type: 'input'    },
-  { key: 'reader_pool',       label: 'Reader Pool ($)',  type: 'input'    },
-  { key: 'per_pass_amount',   label: 'Per Pass ($)',     type: 'input'    },
-  { key: 'estimated_readers', label: 'Est. Readers',     type: 'input'    },
-  { key: 'notes',             label: 'Notes',            type: 'textarea' },
-],
-competitions: [
-  { key: 'price',            label: 'Entry Fee ($)',    type: 'input'    },
-  { key: 'platform_fee',     label: 'Platform Fee ($)', type: 'input'    },
-  { key: 'prize_pool',       label: 'Prize Pool ($)',   type: 'input'    },
-  { key: 'competition_type', label: 'Type',             type: 'input'    },
-  { key: 'start_date',       label: 'Start Date/Time',  type: 'datetime'    },
-  { key: 'end_date',         label: 'End Date/Time',    type: 'datetime'    },
-  { key: 'notes',            label: 'Notes',            type: 'textarea' },
-],
 quick_tasks: [
   { key: 'price',        label: 'Price ($)',        type: 'input'    },
   { key: 'platform_fee', label: 'Platform Fee ($)', type: 'input'    },
@@ -184,7 +144,7 @@ return Math.round((pool / count) * 100) / 100;
 export const AdminSubmissions = () => {
 const { isDark } = useTheme();
 
-const [activeTab, setActiveTab]       = useState<Tab>('bounties');
+const [activeTab, setActiveTab]       = useState<Tab>('quick_tasks');
 const [statusFilter, setStatusFilter] = useState<SubmissionStatus | 'all'>('pending_payment');
 const [submissions, setSubmissions]   = useState<any[]>([]);
 const [loading, setLoading]           = useState(false);
@@ -192,8 +152,7 @@ const [expandedId, setExpandedId]     = useState<string | null>(null);
 const [editingId, setEditingId]       = useState<string | null>(null);
 const [editDraft, setEditDraft]       = useState<Record<string, any>>({});
 const [pendingCounts, setPendingCounts] = useState<Record<Tab, number>>({
-  bounties: 0, competitions: 0, quick_tasks: 0,
-  surveys: 0, beta: 0, sensitivity: 0,
+  quick_tasks: 0, surveys: 0, beta: 0, sensitivity: 0,
 });
 
 // ── theme tokens ─────────────────────────────────────────────────────────────
@@ -278,38 +237,7 @@ const maybeWritePayoutPerResponse = async (id: string, overrideData?: Record<str
 };
 
 const approveStatus = (): SubmissionStatus =>
-  (activeTab === 'surveys' || activeTab === 'sensitivity' || activeTab === 'bounties') ? 'active' : 'approved';
-
-const maybeCreateBounty = async (id: string) => {
-  console.log('[Bounty] maybeCreateBounty called, activeTab:', activeTab);
-  if (activeTab !== 'bounties') return;
-  const submission = submissions.find(s => s.id === id);
-  console.log('[Bounty] submission:', submission);
-  if (!submission) return;
-
-  const { data: book, error: bookErr } = await supabase
-    .from('books')
-    .select('id, author_id')
-    .ilike('title', submission.book_title)
-    .maybeSingle();
-
-  console.log('[Bounty] book lookup result:', { book, bookErr, searchedTitle: submission.book_title });
-
-  if (bookErr) { alert('Bounty create error (book lookup): ' + bookErr.message); return; }
-  if (!book) { alert(`Could not find a book titled "${submission.book_title}" in the library. Make sure the book is listed before approving.`); return; }
-
-  const { error } = await supabase.from('bounties').insert({
-    book_id:         book.id,
-    author_id:       book.author_id ?? null,
-    pool_size:       submission.pool_size,
-    per_pass_amount: submission.per_pass_amount,
-    platform_fee:    submission.platform_fee,
-    reader_pool:     submission.reader_pool,
-    status:          'active',
-  });
-  console.log('[Bounty] insert result:', { error });
-  if (error) { alert('Bounty create error (insert): ' + error.message); return; }
-};
+  (activeTab === 'surveys' || activeTab === 'sensitivity') ? 'active' : 'approved';
 
 const maybeCreateBetaPanel = async (id: string) => {
   if (activeTab !== 'beta') return;
@@ -366,7 +294,6 @@ const updateStatus = async (id: string, status: SubmissionStatus) => {
 
   if (status === 'approved' || status === 'active') {
     await maybeWritePayoutPerResponse(id);
-    await maybeCreateBounty(id);
     await maybeCreateBetaPanel(id);
   }
 

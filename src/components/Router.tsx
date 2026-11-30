@@ -14,11 +14,9 @@ import { BookPage } from '../pages/BookPage';
 import { Waitlist } from '../pages/Waitlist';
 import { ResetPassword } from '../pages/ResetPassword';
 import { RequestBook } from '../pages/RequestBook';
-import { Refer } from '../pages/Refer';
 import { Authors } from '../pages/Authors';
 import { AuthorDashboard } from '../pages/AuthorDashboard';
 import { AuthorSubmit } from '../pages/AuthorSubmit';
-import { AuthorBounty } from '../pages/AuthorBounty';
 import { AuthorQuickTasks } from '../pages/AuthorQuickTasks';
 import { AuthorSurvey } from '../pages/AuthorSurvey';
 import { AuthorBetaReaders } from '../pages/AuthorBetaReaders';
@@ -28,17 +26,11 @@ import { Pricing } from '../pages/Pricing';
 import { NavBar } from '../components/NavBar';
 import { TermsOfService } from '../pages/TermsOfService';
 import { PrivacyPolicy } from '../pages/PrivacyPolicy';
-import { BulletinBoard } from '../pages/BulletinBoard';
-import { BulletinSubmit } from '../pages/BulletinSubmit';
 import { HowItWorks } from '../pages/HowItWorks';
 import { Earn } from '../pages/Earn';
-import { AuthorAMA } from '../pages/AuthorAMA';
-import { AMASession } from '../pages/AMASession';
 import { Checkout } from '../pages/Checkout';
 import { AccountSettings } from '../pages/AccountSettings';
-import { AMARequest } from '../pages/AMARequest';
 import { AdminRoute } from './AdminRoute';
-import { FEATURES } from '../config/features';
 import QuickTasks from '../pages/QuickTasks';
 import SurveyFeed from '../pages/SurveyFeed';
 import BetaReaderPanel from '../pages/BetaReaderPanel';
@@ -93,13 +85,6 @@ export const Router = () => {
   if (route === '/privacy') return <PrivacyPolicy />;
   if (route === '/checkout-success') return <CheckoutSuccess />;
 
-  if (route === '/ama') return <AuthorAMA />;
-  if (route === '/ama-request') return <AMARequest />;
-  if (route.startsWith('/ama/')) {
-    const sessionId = route.replace('/ama/', '');
-    return <AMASession sessionId={sessionId} />;
-  }
-
   if (WAITLIST_MODE && !user) return <Waitlist />;
 
   if (!user && route === '/signup') return <Signup />;
@@ -121,22 +106,17 @@ export const Router = () => {
     '/pricing',
     '/profile',
     '/cashout',
-    '/refer',
     '/request-book',
     '/authors',
     '/author-submit',
-    '/author-bounty',
     '/author-quick-tasks',
     '/author-survey',
     '/author-beta-readers',
     '/author-sensitivity-readers',
-    '/bulletin-board',
-    '/bulletin-submit',
     '/faq',
     '/checkout',
     '/checkout-success',
     '/account-settings',
-    '/ama-request',
     '/author-dashboard',
     '/quick-tasks',
     '/surveys',
@@ -158,19 +138,15 @@ export const Router = () => {
       {route === '/earn' && <Earn />}
       {route === '/profile' && <Profile />}
       {route === '/cashout' && <Cashout />}
-      {route === '/refer' && <Refer />}
       {route === '/request-book' && <RequestBook />}
       {route === '/faq' && <FAQ />}
       {route === '/authors' && <Authors />}
       {route === '/author-dashboard' && <AuthorDashboard />}
       {route === '/author-submit' && <AuthorSubmit />}
-      {route === '/author-bounty' && <AuthorBounty />}
       {route === '/author-quick-tasks' && <AuthorQuickTasks />}
       {route === '/author-survey' && <AuthorSurvey />}
       {route === '/author-beta-readers' && <AuthorBetaReaders />}
       {route === '/author-sensitivity-readers' && <AuthorSensitivityReaders />}
-      {route === '/bulletin-board' && <BulletinBoard />}
-      {route === '/bulletin-submit' && <BulletinSubmit />}
       {route === '/account-settings' && <AccountSettings />}
       {route === '/quick-tasks' && <QuickTasks />}
       {route === '/surveys' && <SurveyFeed />}

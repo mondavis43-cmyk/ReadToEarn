@@ -31,7 +31,7 @@ You are responsible for maintaining the security of your account credentials. Re
     },
     {
       title: '4. Earning & Cashouts',
-      body: `ReadToEarn allows users to earn rewards through the following activities: passing book quizzes during active bounties, completing quick tasks, completing surveys, and participating as a beta reader or sensitivity reader.
+      body: `ReadToEarn allows users to earn rewards through the following activities: completing quick tasks, completing surveys, and participating as a beta reader or sensitivity reader.
 
 Earnings are subject to the following rules:
 • Minimum cashout threshold: $10 ($5 for paid subscribers)
@@ -45,14 +45,6 @@ Tax compliance:
 • At $600 or more in earnings, tax identification is required to continue earning
 • Accounts that do not provide tax information within 180 days of reaching the $600 threshold will have held earnings forfeited
 • Earnings from flagged or fraudulent activity are forfeited. Legitimate earnings prior to a ban are reviewed and paid within 30 days if no fraud is found`,
-    },
-    {
-      title: '5. Bounties',
-      body: `Wide authors may fund a bounty pool to pay readers for passing a book's quiz. The platform retains 20% of the bounty pool as a distribution fee; 80% is distributed to readers who pass the quiz.
-
-The minimum bounty pool is $25. Authors set the pool size and the per-pass payout amount. Bounty pools are non-refundable once activated. Readers are paid only for verified quiz passes during the active bounty period. When the pool is exhausted, the quiz remains available for fun.
-
-Bounties are available for Wide books only. Books enrolled in Amazon KDP Select / Kindle Unlimited are not eligible for bounties.`,
     },
     {
       title: '6. Quick Tasks, Surveys, Beta Reading & Sensitivity Reading',
@@ -71,27 +63,13 @@ These services are framed as research and feedback, not as paid full-book readin
 Subscriptions are billed in advance. Cancellation takes effect at the end of the current billing period — benefits are honored through that date. No partial refunds are issued for mid-period cancellations.`,
     },
     {
-      title: '8. Affiliate & Ambassador Programs',
-      body: `Reader Affiliate Program: Available to paid subscribers only. Earn $0.50/month for each friend who subscribes using your referral link and remains an active paid subscriber. A 30-day fraud protection hold applies before the first credit is issued. Earnings stop when the referred user cancels. There is no cap on referrals.
-
-Author Ambassador Program: Authors earn 25% of a referred author's first listing purchase. Credits are applied after the referred author completes their first purchase.
-
-Referral earnings obtained through fraudulent means (e.g., self-referral, fake accounts) will be forfeited and may result in account termination.`,
-    },
-    {
       title: '9. Author Listings',
       body: `Authors may submit books for listing on the Platform subject to applicable fees:
 • Single book: $7 | Trilogy (3): $18 | Series (5): $30 | Catalog (10): $50 | Imprint (25): $100
 
 Listing fees are non-refundable once a listing is approved and published. A listing grants the book a permanent page on the Platform, an always-available quiz, and community visibility. ReadToEarn reserves the right to remove any listing that violates our content policies. Authors are responsible for ensuring they hold all rights to any content they submit.
 
-By submitting a listing, authors acknowledge that their book may be eligible for platform features or spotlights. Authors are responsible for their own Amazon / KDP / retailer compliance. KU-enrolled books cannot purchase bounties while enrolled in KDP Select.`,
-    },
-    {
-      title: '10. Bulletin Board & Author AMAs',
-      body: `Authors may post free promotional content to the Bulletin Board. Sponsored pinned posts are available for $50/month flat fee. Bulletin Board posts are subject to content review and may be removed for policy violations.
-
-Author AMAs (Ask Me Anything sessions) are free and open to all listed authors. AMA content is public and subject to our community guidelines.`,
+By submitting a listing, authors acknowledge that their book may be eligible for platform features or spotlights. Authors are responsible for their own Amazon / KDP / retailer compliance.`,
     },
     {
       title: '11. Prohibited Conduct',
@@ -102,7 +80,7 @@ Author AMAs (Ask Me Anything sessions) are free and open to all listed authors. 
 • Submit false, misleading, or fabricated responses to any task, survey, or quiz
 • Upload content you do not own or have rights to
 • Attempt to reverse-engineer, exploit, or interfere with the Platform
-• Engage in any activity designed to manipulate earnings, referrals, or the Platform's systems
+• Engage in any activity designed to manipulate earnings or the Platform's systems
 
 Violations may result in immediate account termination, forfeiture of all pending earnings, and reporting to relevant authorities where applicable.`,
     },

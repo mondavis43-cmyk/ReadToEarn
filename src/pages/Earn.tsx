@@ -1,17 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useNavigate } from '../hooks/useNavigate';
-import { Zap, ClipboardList, MessageSquare, BookOpen, Eye, ArrowRight } from 'lucide-react';
+import { ClipboardList, MessageSquare, BookOpen, Eye, ArrowRight } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-
-type Bounty = {
-  id: string;
-  book_id: string;
-  pool_size: number;
-  per_pass_amount: number;
-  status: string;
-  books?: { title: string; author: string; cover_url: string };
-};
 
 type QuickTask = {
   id: string;
@@ -62,39 +53,31 @@ export const Earn = () => {
   const textMuted = isDark ? 'text-[#F5F0E8]/70' : 'text-[#1B2A4A]/70';
   const cardBg = isDark ? 'bg-[#1B2A4A]/40 border-[#D4A843]/20' : 'bg-white border-[#D4A843]/30';
 
-  const [bounties, setBounties] = useState<Bounty[]>([]);
   const [tasks, setTasks] = useState<QuickTask[]>([]);
   const [surveys, setSurveys] = useState<Survey[]>([]);
   const [betaPanels, setBetaPanels] = useState<BetaPanel[]>([]);
   const [sensitivityPanels, setSensitivityPanels] = useState<SensitivityPanel[]>([]);
   const [loading, setLoading] = useState(true);
-  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) setUserId(user.id);
-
       const [
         { data: tData },
         { data: sData },
         { data: bpData },
         { data: spData },
-        { data: bData },
       ] = await Promise.all([
         supabase.from('quick_tasks').select('*').eq('status', 'active').limit(4),
         supabase.from('surveys').select('*').eq('status', 'active').limit(3),
         supabase.from('beta_panels').select('*').eq('status', 'active').limit(3),
         supabase.from('sensitivity_panels').select('*').eq('status', 'active').limit(3),
-        supabase.from('bounties').select('*, books(title, author, cover_url)').eq('status', 'active').limit(3),
       ]);
 
       if (tData) setTasks(tData);
       if (sData) setSurveys(sData);
       if (bpData) setBetaPanels(bpData);
       if (spData) setSensitivityPanels(spData);
-      if (bData) setBounties(bData);
 
       setLoading(false);
     };
@@ -111,12 +94,6 @@ export const Earn = () => {
         </span>
       </div>
       <p className={`text-sm ${textMuted}`}>{desc}</p>
-    </div>
-  );
-
-  const EmptyState = ({ message }: { message: string }) => (
-    <div className={`rounded-xl border p-8 text-center transition-colors ${cardBg}`}>
-      <p className={`text-sm ${textMuted}`}>{message}</p>
     </div>
   );
 
@@ -153,7 +130,7 @@ export const Earn = () => {
             Earn Money for Your Reader Opinion
           </h1>
           <p className={`text-base max-w-xl mx-auto ${textMuted}`}>
-            Authors pay for real feedback. Quick tasks, surveys, panels, and bounties — 
+            Authors pay for real feedback. Quick tasks, surveys, and panels — 
             there's always something to earn from.
           </p>
         </div>
@@ -340,42 +317,6 @@ export const Earn = () => {
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-[#D4A843] hover:underline mt-2"
               >
                 See all open panels <ArrowRight size={14} />
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Author Bounties */}
-        <div className="mb-16">
-          <SectionHeader
-            icon={<Zap className="text-[#D4A843]" size={22} />}
-            title="Author Bounties"
-            payout="$0.50–$2.00+ per pass"
-            desc="Wide authors fund a pool and pay per quiz pass. Read their book, pass the quiz, and earn."
-          />
-          {loading ? (
-            <div className={`rounded-xl border p-6 animate-pulse ${cardBg}`}><div className={`h-16 rounded ${isDark ? 'bg-[#D4A843]/10' : 'bg-[#1B2A4A]/10'}`} /></div>
-          ) : bounties.length === 0 ? (
-            <EmptyState message="No open bounties right now. Check back soon." />
-          ) : (
-            <div className="space-y-3">
-              {bounties.map((b) => (
-                <div key={b.id} className={`rounded-xl border p-5 flex items-center justify-between transition-colors ${cardBg}`}>
-                  <div>
-                    <p className={`text-sm font-medium ${textPrimary}`}>{b.books?.title ?? 'Untitled'}</p>
-                    <p className={`text-xs ${textMuted}`}>{b.books?.author}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-semibold text-[#D4A843]">${b.per_pass_amount.toFixed(2)}</p>
-                    <p className={`text-xs ${textMuted}`}>per pass</p>
-                  </div>
-                </div>
-              ))}
-              <button
-                onClick={() => navigateTo('/library')}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#D4A843] hover:underline mt-2"
-              >
-                See all books with bounties <ArrowRight size={14} />
               </button>
             </div>
           )}

@@ -164,9 +164,6 @@ export const AuthorSubmit = () => {
           .eq('email', email);
       }
 
-      // Clear referral code after use
-      sessionStorage.removeItem('author_ref');
-
       setSubmitted(true);
       setLoading(false);
       return;

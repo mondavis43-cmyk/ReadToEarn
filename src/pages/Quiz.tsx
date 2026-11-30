@@ -20,7 +20,7 @@ interface Book {
   title: string;
   author: string;
   page_count: number;
-  book_type: 'standard' | 'bulletin_board';
+  book_type: 'standard';
 }
 
 const QUIZ_DURATION = 8 * 60;

@@ -103,9 +103,8 @@ export function Pricing() {
             </li>
             {[
               "Ad-free experience",
-              "Access to the Referral Program",
               "Priority queue. You're first notified when new earning options open. Slots are limited and fill fast.",
-              "Subscriber-only bonus opportunities and giveaways every month",
+              "Subscriber-only bonus opportunities every month",
               "Minimum cashout drops to $5"
             ].map((feature) => (
               <li key={feature} className="flex gap-3 text-sm items-start">

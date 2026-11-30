@@ -39,11 +39,8 @@ export const AccountSettings = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   // Notifications
-  const [notifCompetition, setNotifCompetition] = useState(true);
-  const [notifBounty, setNotifBounty] = useState(true);
   const [notifPayout, setNotifPayout] = useState(true);
   const [notifNewsletter, setNotifNewsletter] = useState(false);
-  const [notifAMA, setNotifAMA] = useState(true);
 
   useEffect(() => {
     const load = async () => {
@@ -54,7 +51,7 @@ export const AccountSettings = () => {
 
       const { data } = await supabase
         .from('profiles')
-        .select('username, tax_id_type, tax_id, legal_name, notif_competition, notif_bounty, notif_payout, notif_newsletter, notif_ama')
+        .select('username, tax_id_type, tax_id, legal_name, notif_payout, notif_newsletter')
         .eq('id', user.id)
         .single();
 
@@ -64,11 +61,8 @@ export const AccountSettings = () => {
         setTaxIdType(data.tax_id_type || 'ssn');
         setTaxId(data.tax_id || '');
         setLegalName(data.legal_name || '');
-        setNotifCompetition(data.notif_competition ?? true);
-        setNotifBounty(data.notif_bounty ?? true);
         setNotifPayout(data.notif_payout ?? true);
         setNotifNewsletter(data.notif_newsletter ?? false);
-        setNotifAMA(data.notif_ama ?? true);
       }
     };
     load();
@@ -121,11 +115,8 @@ export const AccountSettings = () => {
     }
 
     if (tab === 'notifications') {
-      updates.notif_competition = notifCompetition;
-      updates.notif_bounty = notifBounty;
       updates.notif_payout = notifPayout;
       updates.notif_newsletter = notifNewsletter;
-      updates.notif_ama = notifAMA;
     }
 
     if (Object.keys(updates).length > 0) {
@@ -263,7 +254,7 @@ export const AccountSettings = () => {
                 {usernameStatus === 'taken' && 'That username is taken.'}
                 {usernameStatus === 'invalid' && '3–20 chars, lowercase letters, numbers, underscores only.'}
                 {usernameStatus === 'available' && 'Username is available!'}
-                {usernameStatus === 'idle' && 'Shown on leaderboards and AMA sessions.'}
+                {usernameStatus === 'idle' && 'Your public display name.'}
               </p>
             </div>
 
@@ -304,11 +295,8 @@ export const AccountSettings = () => {
           <div className={`rounded-xl border p-6 space-y-5 ${cardBg}`}>
             <h2 className={`font-serif text-xl ${textPrimary}`}>Notification Preferences</h2>
             {[
-              { label: 'Competition alerts', sub: 'New competitions, results, pre-reg reminders', value: notifCompetition, set: setNotifCompetition },
-              { label: 'Bounty alerts', sub: 'New bounties matching your reading history', value: notifBounty, set: setNotifBounty },
               { label: 'Payout notifications', sub: 'When earnings are sent to your account', value: notifPayout, set: setNotifPayout },
               { label: 'Newsletter', sub: 'Platform updates, tips, and announcements', value: notifNewsletter, set: setNotifNewsletter },
-              { label: 'AMA sessions', sub: 'When authors you follow go live', value: notifAMA, set: setNotifAMA },
             ].map(({ label, sub, value, set }) => (
               <div key={label} className="flex items-center justify-between">
                 <div>
@@ -331,7 +319,7 @@ export const AccountSettings = () => {
           <div className={`rounded-xl border border-red-500/30 p-6 space-y-5 ${isDark ? 'bg-red-900/10' : 'bg-red-50'}`}>
             <h2 className="font-serif text-xl text-red-500">Danger Zone</h2>
             <p className={`text-sm ${textMuted}`}>
-              Deleting your account is permanent. All your data, earnings history, and competition records will be removed. Any pending payouts will be forfeited.
+              Deleting your account is permanent. All your data and earnings history will be removed. Any pending payouts will be forfeited.
             </p>
             <button
               onClick={handleDeleteAccount}

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { FEATURES } from '../config/features';
 import { supabase } from '../lib/supabase';
 import { loadStripe } from "@stripe/stripe-js";
 import {
@@ -21,10 +20,8 @@ function isValidCheckoutItem(obj: unknown): obj is CheckoutItem {
   if (!obj || typeof obj !== 'object') return false;
   const item = obj as Record<string, unknown>;
   const validTypes = [
-    'listing', 'bounty', 'competition_sponsored', 'quick_task', 'survey',
+    'listing', 'quick_task', 'survey',
     'beta_reader', 'sensitivity_reader', 'subscription', 'time_boost',
-    'competition_entry', 'tournament_entry', 'sprint_entry', 'readathon_entry',
-    'sponsored_pin'
   ];
   return (
     typeof item.type === 'string' && validTypes.includes(item.type) &&
@@ -42,19 +39,12 @@ function isValidPendingSubmission(obj: unknown): boolean {
 export type CheckoutItem = {
   type:
     | "listing"
-    | "bounty"
-    | "competition_sponsored"
     | "quick_task"
     | "survey"
     | "beta_reader"
     | "sensitivity_reader"
     | "subscription"
-    | "time_boost"
-    | "competition_entry"
-    | "tournament_entry"
-    | "sprint_entry"
-    | "readathon_entry"
-    | "sponsored_pin";
+    | "time_boost";
   label: string;
   amount: number;
   metadata?: Record<string, string | number>;
@@ -67,22 +57,6 @@ export const LISTING_PRICES = [
   { label: "Catalog (10 books)", amount: 5000 },
   { label: "Imprint (25 books)", amount: 10000 },
 ];
-
-export const BOUNTY_PRICES = [
-  { label: "$25 Pool", amount: 2500 },
-  { label: "$50 Pool", amount: 5000 },
-  { label: "$100 Pool", amount: 10000 },
-  { label: "$200 Pool", amount: 20000 },
-  { label: "$500 Pool", amount: 50000 },
-];
-
-export const COMPETITION_SPONSORED_PRICES = [
-  { label: "Spark ($45 prize pool)", amount: 6000 },
-  { label: "Boost ($90 prize pool)", amount: 12000 },
-  { label: "Spotlight ($187.50 prize pool)", amount: 25000 },
-  { label: "Grand ($375+ prize pool)", amount: 50000 },
-];
-
 export const QUICK_TASK_PRICES = [
   { label: "Sample – 25 responses", amount: 1400 },
   { label: "Standard – 50 responses", amount: 2400 },
@@ -120,28 +94,14 @@ export const TIME_BOOST_PRICES = [
   { label: "Starter Pack (6x)", amount: 499 },
   { label: "Marathoner Pack (15x)", amount: 999 },
 ];
-
-export const COMPETITION_ENTRY_PRICES = [
-  { label: "Basic Entry", amount: 500 },
-  { label: "Standard Entry", amount: 700 },
-  { label: "Premium Entry", amount: 1000 },
-];
-
 const REDIRECT_MAP: Record<string, string> = {
   listing: "/author-dashboard",
-  bounty: "/author-dashboard",
-  competition_sponsored: "/author-dashboard",
   quick_task: "/author-dashboard",
   survey: "/author-dashboard",
   beta_reader: "/author-dashboard",
   sensitivity_reader: "/author-dashboard",
   subscription: "/profile",
   time_boost: "/profile",
-  sponsored_pin: "/bulletin-board",
-  competition_entry: FEATURES.elimination ? "/elimination" : "/sprints",
-  tournament_entry: FEATURES.tournaments ? (FEATURES.elimination ? "/elimination" : "/sprints") : "/profile",
-  sprint_entry: "/sprints",
-  readathon_entry: FEATURES.readathon ? "/readathon" : "/profile",
 };
 
 const goTo = (path: string) => {
@@ -202,45 +162,6 @@ async function handlePostPayment(
         }
       }
 
-      // Trigger ambassador payout (25% commission to referrer)
-      const tierMap: Record<number, string> = {
-        1: 'single',
-        3: 'trilogy',
-        5: 'series',
-        10: 'catalog',
-        25: 'imprint',
-      };
-      const tier = tierMap[bundleSize] || 'single';
-      const { error: ambError } = await supabase.functions.invoke('process-ambassador-payout', {
-        body: { buyer_id: userId, listing_tier: tier },
-      });
-      if (ambError) console.error('[Checkout] ambassador payout error:', ambError);
-
-    } else if (item.type === "competition_entry") {
-      const { error } = await supabase.from("competition_entries").insert({
-        competition_id: pending.competition_id,
-        user_id: userId,
-        entry_fee_paid: item.amount / 100,
-        is_late_entry: pending.is_late_entry ?? false,
-        paid_at: new Date().toISOString(),
-        status: "active",
-      });
-      if (error) console.error('[Checkout] competition_entry insert error:', error);
-
-      const entryFee = item.amount / 100;
-      const readerShare = entryFee - entryFee * 0.25;
-      const { data: comp } = await supabase
-        .from("competitions")
-        .select("prize_pool")
-        .eq("id", pending.competition_id)
-        .single();
-      if (comp) {
-        await supabase.rpc("increment_prize_pool", {
-          p_competition_id: pending.competition_id,
-          p_amount: readerShare,
-        });
-      }
-
     } else if (item.type === "time_boost") {
       const boostCount = pending.boosts ?? item.metadata?.boosts ?? 0;
       const { data: existing } = await supabase
@@ -257,29 +178,6 @@ async function handlePostPayment(
       } else {
         const { error } = await supabase.from("user_boosts").insert({ user_id: userId, balance: boostCount });
         if (error) console.error('[Checkout] time_boost insert error:', error);
-      }
-
-    } else if (item.type === "sprint_entry") {
-      const { error } = await supabase.from("sprint_entries").insert({
-        sprint_id: pending.sprint_id,
-        user_id: userId,
-        paid_at: new Date().toISOString(),
-        status: "active",
-      });
-      if (error) console.error('[Checkout] sprint_entry insert error:', error);
-
-      const entryFee = item.amount / 100;
-      const readerShare = entryFee - entryFee * 0.25;
-      const { data: sprintData } = await supabase
-        .from("sprints")
-        .select("prize_pool")
-        .eq("id", pending.sprint_id)
-        .single();
-      if (sprintData) {
-        await supabase
-          .from("sprints")
-          .update({ prize_pool: (sprintData.prize_pool ?? 0) + readerShare })
-          .eq("id", pending.sprint_id);
       }
 
     } else if (item.type === "beta_reader" || item.type === "sensitivity_reader") {
@@ -299,42 +197,15 @@ async function handlePostPayment(
         console.log('[Checkout] beta/sensitivity inserted successfully');
       }
 
-    } else if (item.type === "readathon_entry") {
-      const { error } = await supabase.from("readathon_entries").insert({
-        readathon_id: pending.readathon_id,
-        user_id: userId,
-        entry_fee_paid: item.amount / 100,
-        paid_at: new Date().toISOString(),
-      });
-      if (error) console.error('[Checkout] readathon_entry insert error:', error);
-
-      const entryFee = item.amount / 100;
-      const readerShare = entryFee - entryFee * 0.25;
-      const { data: readathonData } = await supabase
-        .from("readathons")
-        .select("prize_pool")
-        .eq("id", pending.readathon_id)
-        .single();
-      if (readathonData) {
-        await supabase
-          .from("readathons")
-          .update({ prize_pool: (readathonData.prize_pool ?? 0) + readerShare })
-          .eq("id", pending.readathon_id);
-      }
-
     } else if (pending.table) {
       const ALLOWED_TABLES = [
-        'author_bounty_submissions',
         'author_beta_reader_submissions',
-        'author_competition_submissions',
         'author_quick_task_submissions',
         'author_survey_submissions',
         'author_sensitivity_submissions',
-        'sponsored_pins',
         'subscriptions',
         'profiles',
         'user_boost_purchases',
-        'tournament_participants',
       ];
       if (!ALLOWED_TABLES.includes(pending.table)) {
         console.error('[Checkout] Invalid table name:', pending.table);
@@ -423,9 +294,7 @@ const StripeCardForm = ({ item }: { item: CheckoutItem }) => {
             <p>Your <strong>${plan} subscription</strong> is now active. You paid <strong>$${amount}</strong>.</p>
             <p>You now have access to:</p>
             <ul>
-              <li>Early access to new bounties (2 hours before free members)</li>
-              <li>Entry into the monthly subscriber giveaway</li>
-              <li>Access to exclusive sprints and competitions</li>
+              <li>Access to all research opportunities — quick tasks, surveys, and reader panels</li>
             </ul>
             <p><a href="https://joinreadtoearn.com">Head to ReadToEarn to start earning →</a></p>
             <p>— The ReadToEarn Team</p>`

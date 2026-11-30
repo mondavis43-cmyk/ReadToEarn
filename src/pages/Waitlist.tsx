@@ -153,7 +153,7 @@ export const Waitlist = () => {
             </div>
             <h3 className="text-[#1B2A4A] dark:text-[#F5F0E8] font-semibold mb-2">2. Share your take</h3>
             <p className="text-[#2C2C2C]/60 dark:text-gray-400 text-sm">
-              Give real reader feedback authors use to make better books. Tasks take 1–20 minutes. Wide authors may also fund bounty quizzes worth extra.
+              Give real reader feedback authors use to make better books. Tasks take 1–20 minutes.
             </p>
           </div>
           <div className="bg-white dark:bg-[#1a1a1a] rounded-lg p-6 border border-[#e8e0d5] dark:border-gray-800">

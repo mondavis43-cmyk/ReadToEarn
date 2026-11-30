@@ -107,7 +107,6 @@ export const AdminBookListings = () => {
             book_type: 'standard',
             genres: listing.genres || [],
             is_listed: true,
-            bounty_amount: 0,
           })
           .select()
           .single();
